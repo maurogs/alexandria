@@ -31,17 +31,6 @@
         </div>
       </div>
       <div class="settings-body">
-        <div class="field">
-          <span class="label">Código de vinculación</span>
-          <div class="token-field">
-            <input class="input" value="<%= current_user.telegram_pairing_code %>" readonly style="font-family:var(--font-mono);letter-spacing:.18em;max-width:200px">
-            <button type="button" class="btn btn-secondary btn-sm" data-controller="copy" data-copy-text-value="/start <%= current_user.telegram_pairing_code %>" data-action="copy#copy" aria-label="Copiar comando de vinculación">
-              <%= icon "copy", size: 14 %> Copiar comando
-            </button>
-          </div>
-          <p class="hint">Envíale este comando a tu bot. Después de vincularse, el código se renueva automáticamente.</p>
-        </div>
-
         <%= form_with model: current_user, url: settings_path, method: :patch, class: "form-stack" do |form| %>
           <input type="hidden" name="section" value="profile">
           <div class="form-row">
@@ -136,17 +125,6 @@
           <div class="integration-step"><span>A partir de ahí, comparte cualquier enlace con el bot. Se guardará y clasificará solo.</span></div>
         </div>
 
-        <div class="field">
-          <span class="label">Código de vinculación</span>
-          <div class="token-field">
-            <input class="input" value="<%= current_user.telegram_pairing_code %>" readonly style="font-family:var(--font-mono);letter-spacing:.18em;max-width:200px">
-            <button type="button" class="btn btn-secondary btn-sm" data-controller="copy" data-copy-text-value="/start <%= current_user.telegram_pairing_code %>" data-action="copy#copy" aria-label="Copiar comando de vinculación">
-              <%= icon "copy", size: 14 %> Copiar comando
-            </button>
-          </div>
-          <p class="hint">Envíale este comando a tu bot. Después de vincularse, el código se renueva automáticamente.</p>
-        </div>
-
         <%= form_with model: current_user, url: settings_path, method: :patch, class: "form-stack" do |form| %>
           <input type="hidden" name="section" value="profile">
           <div class="form-row">
@@ -170,6 +148,17 @@
             <% end %>
           </div>
         <% end %>
+
+        <div class="field">
+          <span class="label">Código de vinculación</span>
+          <div class="token-field">
+            <input class="input" value="<%= current_user.telegram_pairing_code %>" readonly style="font-family:var(--font-mono);letter-spacing:.18em;max-width:200px">
+            <button type="button" class="btn btn-secondary btn-sm" data-controller="copy" data-copy-text-value="/start <%= current_user.telegram_pairing_code %>" data-action="copy#copy" aria-label="Copiar comando de vinculación">
+              <%= icon "copy", size: 14 %> Copiar comando
+            </button>
+          </div>
+          <p class="hint">Envíale este comando a tu bot. Después de vincularse, el código se renueva automáticamente.</p>
+        </div>
 
         <p class="hint">Alexandria consulta los mensajes del bot cada 30 segundos mientras el servidor esté en marcha. No necesitas abrir ningún puerto ni configurar webhooks. Comandos: <code class="mono">/buscar</code>, <code class="mono">/ultimos</code>, <code class="mono">/aleatorio</code>.</p>
       </div>

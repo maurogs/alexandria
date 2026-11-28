@@ -2120,3 +2120,16 @@ button.popover-item { font: inherit; cursor: pointer; }
   z-index: 100;
 }
 .auth-flash .flash-stack { margin-bottom: 0; }
+[data-theme="dark"] .random-pick {
+  background:
+    radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 60%),
+    var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+}
+[data-theme="dark"] .random-pick .eyebrow { color: var(--muted); }
+[data-theme="dark"] .random-pick .eyebrow::before { background: var(--border-strong); }
+[data-theme="dark"] .random-pick p { opacity: 0.8; }
+[data-theme="dark"] .random-pick .pick-foot small { opacity: 0.7; }
+[data-theme="dark"] .random-pick .btn { background: var(--accent); color: var(--on-accent); }
+[data-theme="dark"] .random-pick .btn:hover { background: var(--accent-hover); }
