@@ -31,6 +31,7 @@ module ApplicationHelper
     when :archive then controller_name == "links" && params[:status] == "archived"
     when :collections then controller_name == "collections"
     when :tags then controller_name == "tags"
+    when :imports then controller_name == "imports"
     when :ask then controller_name == "ask"
     when :settings then controller_name == "settings"
     end

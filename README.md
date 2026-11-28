@@ -68,6 +68,8 @@ La app se configura desde **Ajustes**, pero también acepta:
 | `TELEGRAM_WEBHOOK_SECRET` | Solo si decides usar webhook en lugar de polling. |
 | `DATABASE_URL`, `ALINXANDRIA_DATABASE_PASSWORD` | Conexión en producción. |
 | `SOLID_QUEUE_IN_PUMA=1` | Arranca el supervisor de Solid Queue dentro de Puma en producción. |
+| `SLACK_BOT_TOKEN` | Token opcional para pre-rellenar la importación desde Slack. |
+| `SLACK_CHANNEL_ID` | Canal por defecto para la importación desde Slack. |
 | `APP_HOST` | Dominio público para los enlaces de los emails (reset de contraseña). |
 | `MAILER_FROM` | Remitente de los emails de Alexandria. |
 
@@ -131,6 +133,22 @@ Alexandria consulta los mensajes con **long polling** cada 30 segundos desde un 
 ```
 
 Si prefieres webhook, existe `POST /telegram/webhook` protegido por `TELEGRAM_WEBHOOK_SECRET`; en ese caso desactiva el job de polling o borra el webhook con `deleteWebhook`.
+
+### Importar desde Slack
+
+En **Importar** (`/imports`) puedes traer enlaces de tres formas:
+
+1. **Pegar el texto o el JSON** de la conversación (incluida la salida del MCP de Slack).
+2. **Subir un archivo** `.txt`, `.html`, `.json` o `.csv` de hasta 5 MB.
+3. **Conectar el canal por API**: necesitas un token de bot con `channels:history` (y `groups:history` para canales privados), invitar el bot al canal y pegar el enlace o ID (`C0123ABC`). El token no se guarda.
+
+Alexandria extrae las URLs, ignora enlaces internos de Slack e imágenes sueltas, deduplica contra la biblioteca, añade una etiqueta y encola cada enlace para clasificarlo con IA. También puedes importar por consola:
+
+```bash
+bin/rails "links:import[ruta/al/export.json,mauro@example.com,slack]"
+```
+
+Si el MCP te devuelve la conversación en JSON, guárdala en un archivo o pégala directamente en la página de importación.
 
 ### API personal
 

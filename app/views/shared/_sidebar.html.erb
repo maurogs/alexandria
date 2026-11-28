@@ -40,6 +40,9 @@
       <%= icon "tag" %><span>Etiquetas</span>
       <% if sidebar_counts[:tags].positive? %><em class="nav-count"><%= sidebar_counts[:tags] %></em><% end %>
     <% end %>
+    <%= link_to new_import_path, class: nav_class(:imports) do %>
+      <%= icon "upload" %><span>Importar</span>
+    <% end %>
 
     <p class="nav-label">Inteligencia</p>
     <%= link_to ask_path, class: nav_class(:ask) do %>

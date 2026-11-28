@@ -225,6 +225,7 @@
           <div class="meta-row"><dt>Preguntas realizadas</dt><dd><%= current_user.queries.count %></dd></div>
         </dl>
         <div class="settings-actions">
+          <%= link_to new_import_path, class: "btn btn-primary btn-sm" do %><%= icon "upload", size: 14 %> Importar enlaces<% end %>
           <%= link_to export_links_path, class: "btn btn-secondary btn-sm", data: { turbo: false } do %><%= icon "download", size: 14 %> Exportar CSV<% end %>
           <%= link_to export_bookmarks_path, class: "btn btn-secondary btn-sm", data: { turbo: false } do %><%= icon "bookmark", size: 14 %> Exportar marcadores HTML<% end %>
           <%= button_to reprocess_settings_path(all: true), method: :post, class: "btn btn-ghost btn-sm" do %><%= icon "sparkles", size: 14 %> Reanalizar todo con IA<% end %>

@@ -1,0 +1,124 @@
+<% content_for :title, "Importar" %>
+<% content_for :kicker, "Traer tu colección" %>
+<% content_for :page_heading, "Importar" %>
+
+<div class="page-head">
+  <div>
+    <p class="eyebrow">De Slack a tu biblioteca</p>
+    <h1 class="page-title">Importar enlaces</h1>
+    <p class="subtitle">Pega una conversación, sube un export de Slack o conecta el canal directamente. Alexandria extrae los enlaces, elimina duplicados y los clasifica como si los hubieras guardado uno a uno.</p>
+  </div>
+</div>
+
+<div class="import-layout">
+  <div class="import-main">
+    <%= form_with url: imports_path, method: :post, multipart: true, class: "import-card" do %>
+      <div class="import-block">
+        <p class="eyebrow">Origen del contenido</p>
+        <div class="field mt-2">
+          <label for="import_text">Pega la conversación, el export o cualquier lista de enlaces</label>
+          <textarea name="text" id="import_text" class="textarea import-textarea" rows="11"
+                    placeholder="Ejemplo:&#10;Mira este artículo https://example.com/articulo&#10;<https://github.com/rails/rails|Rails>&#10;Y este vídeo https://youtu.be/…"><%= @text %></textarea>
+          <p class="hint">Acepta texto plano, HTML, JSON o el resultado del MCP de Slack. También enlaces en formato mrkdwn de Slack: <code class="mono">&lt;https://…|texto&gt;</code>.</p>
+        </div>
+
+        <div class="file-drop">
+          <%= icon "upload", size: 18 %>
+          <div>
+            <strong>O sube un archivo</strong>
+            <small>.txt, .html, .json o .csv · máximo 5 MB</small>
+          </div>
+          <%= file_field_tag :file, accept: ".txt,.html,.htm,.json,.csv,text/plain,text/html,application/json", class: "file-input", id: "import_file" %>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="form-row">
+        <div class="field">
+          <label for="import_tags">Etiqueta para los enlaces importados</label>
+          <input type="text" name="tags" id="import_tags" class="input" value="<%= @tags %>" placeholder="slack, lectura…">
+          <p class="hint">Separa varias con comas. Se añaden también a los enlaces que ya existían.</p>
+        </div>
+        <div class="field">
+          <span class="label">Qué ocurrirá</span>
+          <div class="import-checks">
+            <span><%= icon "check", size: 12 %> Sin duplicados: se compara la URL canónica.</span>
+            <span><%= icon "sparkles", size: 12 %> Clasificación con IA en segundo plano.</span>
+            <span><%= icon "clock", size: 12 %> Hasta <%= UrlExtractor::MAX_URLS %> enlaces por importación.</span>
+          </div>
+        </div>
+      </div>
+
+      <details class="import-slack" <%= "open" if @slack_channel.present? %>>
+        <summary>
+          <span class="flex items-center gap-2"><%= icon "bot", size: 16 %> Importar directamente desde Slack</span>
+          <span class="badge">Opcional</span>
+        </summary>
+        <div class="import-slack-body">
+          <p class="text-sm text-muted">Con un token de bot puedes traer todo el historial del canal y sus hilos sin copiar nada a mano.</p>
+
+          <div class="integration-steps">
+            <div class="integration-step"><span>Crea una app en <strong>api.slack.com/apps</strong>, añade un bot y dale los permisos <code class="mono">channels:history</code> (y <code class="mono">groups:history</code> si el canal es privado).</span></div>
+            <div class="integration-step"><span>Invita el bot al canal: <code class="mono">/invite @tu-bot</code>.</span></div>
+            <div class="integration-step"><span>Pega el token y el enlace o ID del canal. El token solo se usa durante esta petición y no se guarda.</span></div>
+          </div>
+
+          <div class="form-row mt-3">
+            <div class="field">
+              <label for="slack_token">Token del bot de Slack</label>
+              <input type="password" name="slack_token" id="slack_token" class="input" autocomplete="off"
+                     placeholder="<%= ENV["SLACK_BOT_TOKEN"].present? ? "Configurado en el servidor" : "xoxb-…" %>">
+              <p class="hint">Se envía solo a Slack. No se almacena en Alexandria.</p>
+            </div>
+            <div class="field">
+              <label for="slack_channel">Canal o enlace del canal</label>
+              <input type="text" name="slack_channel" id="slack_channel" class="input" value="<%= @slack_channel %>"
+                     placeholder="https://tu-workspace.slack.com/archives/C0123ABC o C0123ABC">
+            </div>
+          </div>
+
+          <input type="hidden" name="include_threads" value="0">
+          <label class="checkbox mt-2">
+            <input type="checkbox" name="include_threads" value="1" checked>
+            <span>Incluir también las respuestas de los hilos</span>
+          </label>
+        </div>
+      </details>
+
+      <div class="import-submit">
+        <button type="submit" class="btn btn-primary">
+          <%= icon "upload", size: 16 %> Importar enlaces
+        </button>
+        <%= link_to "Cancelar", library_path, class: "btn btn-ghost" %>
+        <span class="hint">Los enlaces nuevos se encolan para metadata + IA.</span>
+      </div>
+    <% end %>
+  </div>
+
+  <aside class="import-aside">
+    <div class="panel panel-pad">
+      <p class="aside-title"><span>Qué hace Alexandria</span></p>
+      <div class="import-process">
+        <div><span>1</span><p><strong>Extrae</strong> todas las URLs del texto, HTML, JSON o de Slack.</p></div>
+        <div><span>2</span><p><strong>Limpia</strong> tracking, enlaces internos de Slack e imágenes sueltas.</p></div>
+        <div><span>3</span><p><strong>Deduplica</strong> contra tu biblioteca y añade la etiqueta.</p></div>
+        <div><span>4</span><p><strong>Clasifica</strong> cada enlace con DeepSeek en segundo plano.</p></div>
+      </div>
+    </div>
+
+    <div class="panel panel-pad">
+      <p class="aside-title"><span>¿Tienes el MCP de Slack?</span></p>
+      <p class="text-sm text-muted" style="line-height:1.6">Pega en el campo de texto la salida JSON o el volcado de la conversación que te devuelva el MCP. El extractor reconoce URLs dentro de cualquier estructura JSON, aunque no sea el formato exacto de la API de Slack.</p>
+      <div class="auth-note mt-3">
+        <%= icon "alert", size: 14 %>
+        <span>Si el MCP devuelve mensajes con imágenes, sus URLs se ignoran; solo se importan enlaces de contenido.</span>
+      </div>
+    </div>
+
+    <div class="panel panel-pad import-privacy">
+      <%= icon "lock", size: 16 %>
+      <p>Tu token de Slack no se guarda. El contenido solo se usa para crear enlaces en esta biblioteca.</p>
+    </div>
+  </aside>
+</div>

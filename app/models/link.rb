@@ -114,6 +114,14 @@ class Link < ApplicationRecord
     new_tags
   end
 
+  def add_tags!(names)
+    clean = Array(names).filter_map { |name| name.to_s.strip.downcase.presence }.uniq
+    new_tags = clean.map { |name| Tag.find_or_create_for(user, name) }
+    self.tags = (tags.to_a + new_tags).uniq
+    save! if persisted?
+    new_tags
+  end
+
   def host
     domain.presence || URI.parse(canonical_url).host
   rescue URI::InvalidURIError
