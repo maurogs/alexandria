@@ -68,6 +68,8 @@ La app se configura desde **Ajustes**, pero también acepta:
 | `TELEGRAM_WEBHOOK_SECRET` | Solo si decides usar webhook en lugar de polling. |
 | `DATABASE_URL`, `ALINXANDRIA_DATABASE_PASSWORD` | Conexión en producción. |
 | `SOLID_QUEUE_IN_PUMA=1` | Arranca el supervisor de Solid Queue dentro de Puma en producción. |
+| `APP_HOST` | Dominio público para los enlaces de los emails (reset de contraseña). |
+| `MAILER_FROM` | Remitente de los emails de Alexandria. |
 
 ---
 
