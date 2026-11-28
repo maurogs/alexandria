@@ -12,6 +12,7 @@ class User < ApplicationRecord
   validates :password, length: { minimum: 8 }, allow_nil: true
 
   before_create :generate_api_token
+  before_create :generate_telegram_pairing_code
 
   def deepseek_configured?
     api_key.present?
@@ -37,8 +38,16 @@ class User < ApplicationRecord
     update!(api_token: SecureRandom.urlsafe_base64(24))
   end
 
+  def regenerate_telegram_pairing_code!
+    update!(telegram_pairing_code: SecureRandom.alphanumeric(6).upcase)
+  end
+
   private
     def generate_api_token
       self.api_token ||= SecureRandom.urlsafe_base64(24)
+    end
+
+    def generate_telegram_pairing_code
+      self.telegram_pairing_code ||= SecureRandom.alphanumeric(6).upcase
     end
 end

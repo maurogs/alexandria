@@ -30,8 +30,13 @@ class TelegramPollJob < ApplicationJob
 
         if user.telegram_chat_id.blank?
           if text.start_with?("/start")
-            user.update_columns(telegram_chat_id: chat_id)
-            client.send_message(chat_id, Telegram::MessageHandler.call(user, text, chat_id: chat_id))
+            code = text.split(/\s+/, 2).last.to_s.strip.upcase
+            if valid_pairing_code?(user, code)
+              user.update_columns(telegram_chat_id: chat_id, telegram_pairing_code: SecureRandom.alphanumeric(6).upcase)
+              client.send_message(chat_id, Telegram::MessageHandler.call(user, "/start", chat_id: chat_id))
+            else
+              client.send_message(chat_id, "Para vincular este chat, envía <code>/start CÓDIGO</code> con el código que aparece en Ajustes → Telegram.")
+            end
           end
           next
         end
@@ -41,6 +46,11 @@ class TelegramPollJob < ApplicationJob
         reply = Telegram::MessageHandler.call(user, text, chat_id: chat_id)
         client.send_message(chat_id, reply) if reply.present?
       end
+    end
+
+    def valid_pairing_code?(user, code)
+      return false if code.blank? || user.telegram_pairing_code.blank?
+      ActiveSupport::SecurityUtils.secure_compare(user.telegram_pairing_code.upcase, code)
     end
 
     def update_offset(user, update_id)

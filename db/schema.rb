@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_195906) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_204500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -113,8 +113,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_195906) do
     t.string "telegram_chat_id"
     t.bigint "telegram_offset", default: 0, null: false
     t.string "api_token"
+    t.string "telegram_pairing_code", null: false
     t.index ["api_token"], name: "index_users_on_api_token", unique: true
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
+    t.index ["telegram_pairing_code"], name: "index_users_on_telegram_pairing_code", unique: true
   end
 
   add_foreign_key "links", "users"

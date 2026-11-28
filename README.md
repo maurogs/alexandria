@@ -116,7 +116,7 @@ iOS no permite compartir con webs desde el menú del sistema. Dos opciones:
 
 1. Habla con **@BotFather**, envía `/newbot` y copia el token.
 2. En **Ajustes → Telegram**, pega el token y guarda.
-3. Busca tu bot y envíale `/start`. Alexandria vincula tu chat automáticamente.
+3. En **Ajustes → Telegram** copia el comando de vinculación (`/start CÓDIGO`) y envíalo a tu bot. Solo ese chat podrá vincularse; el código se renueva tras el emparejamiento.
 4. A partir de ahí, reenvía cualquier enlace al bot.
 
 Alexandria consulta los mensajes con **long polling** cada 30 segundos desde un job recurrente de Solid Queue. No necesitas abrir puertos ni configurar webhooks. Comandos disponibles:

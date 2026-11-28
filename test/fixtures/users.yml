@@ -3,7 +3,9 @@
 one:
   email_address: one@example.com
   password_digest: <%= password_digest %>
+  telegram_pairing_code: ABC123
 
 two:
   email_address: two@example.com
   password_digest: <%= password_digest %>
+  telegram_pairing_code: DEF456
