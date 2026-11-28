@@ -1,2 +1,4 @@
-#!/usr/bin/env ruby
-exec "./bin/rails", "server", *ARGV
+#!/usr/bin/env sh
+# Alexandria runs Solid Queue inside Puma in development, so a single process
+# is enough. Use `bin/dev --binding=0.0.0.0` to expose it on your local network.
+exec bin/rails server "$@"
