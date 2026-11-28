@@ -7,7 +7,7 @@
     <h1>Ajustar los detalles</h1>
     <p class="capture-sub">Corrige el título, la descripción o la categoría. Los cambios se guardan en tu biblioteca.</p>
 
-    <%= form_with model: @link, class: "form-stack mt-4" do |form| %>
+    <%= form_with model: @link, class: "form-stack mt-4", data: { turbo: false } do |form| %>
       <% if @link.errors.any? %>
         <div class="flash flash--alert"><%= @link.errors.full_messages.to_sentence %></div>
       <% end %>

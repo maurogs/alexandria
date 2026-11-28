@@ -17,6 +17,7 @@ class Link < ApplicationRecord
   enum :ai_status, AI_STATUSES.index_with(&:itself), default: :pending, validate: true
 
   normalizes :title, with: ->(title) { title.to_s.strip.presence }
+  normalizes :category, with: ->(category) { category.to_s.strip.presence }
   normalizes :url, with: ->(url) { url.to_s.strip }
 
   before_validation :assign_url_attributes, on: :create

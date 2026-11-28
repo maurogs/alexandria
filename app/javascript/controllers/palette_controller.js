@@ -23,6 +23,9 @@ export default class extends Controller {
       this.dialog.addEventListener("close", () => {
         if (this.opener) this.opener.focus()
       })
+      this.dialog.addEventListener("click", (event) => {
+        if (event.target === this.dialog) this.close()
+      })
     }
   }
 
@@ -69,6 +72,7 @@ export default class extends Controller {
   }
 
   renderEmpty() {
+    this.selectedIndex = -1
     this.resultsTarget.innerHTML = `
       <p class="palette-hint">Empieza a escribir para buscar en tu biblioteca.</p>
       <div class="palette-quick">
@@ -86,6 +90,7 @@ export default class extends Controller {
   }
 
   render(results, query) {
+    this.selectedIndex = -1
     if (!results.length) {
       this.resultsTarget.innerHTML = `
         <p class="palette-hint">No he encontrado nada para «${this.escape(query)}».</p>

@@ -20,7 +20,7 @@ class LinksController < ApplicationController
     @tags = current_user.tags.popular
     @categories = current_user.links.where.not(category: nil).distinct.order(:category).pluck(:category)
     @status = params[:status].presence || "all"
-    @active_filter_count = filter_params.reject { |key, value| value.blank? || key == "page" || key == "view" || key == "sort" }.size
+    @active_filter_count = filter_params.reject { |key, value| value.blank? || %w[page view sort status].include?(key) }.size
   end
 
   def show
@@ -70,7 +70,13 @@ class LinksController < ApplicationController
       @link.apply_tags!(tag_list.split(",")) if tag_list
       respond_to do |format|
         format.html { redirect_to @link, notice: "Cambios guardados." }
-        format.turbo_stream { render turbo_stream: turbo_stream.replace(@link, partial: "links/card", locals: { link: @link }) }
+        format.turbo_stream do
+          render turbo_stream: [
+            turbo_stream.replace(@link, partial: "links/card", locals: { link: @link }),
+            turbo_stream.replace([ @link, :meta ], partial: "links/detail_meta", locals: { link: @link }),
+            turbo_stream.replace([ @link, :detail ], partial: "links/detail_header", locals: { link: @link })
+          ]
+        end
       end
     else
       respond_to do |format|
