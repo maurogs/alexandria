@@ -1,0 +1,52 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <a href="<%= root_path %>" class="topbar-brand" aria-label="Alexandria">
+      <span class="brand-mark brand-mark--sm"><%= icon "book-open", size: 18 %></span>
+      <span>Alexandria</span>
+    </a>
+    <div class="topbar-heading">
+      <span class="topbar-kicker"><%= content_for?(:kicker) ? yield(:kicker) : "Biblioteca privada" %></span>
+      <h1 class="topbar-title"><%= content_for?(:page_heading) ? yield(:page_heading) : (content_for?(:title) ? yield(:title).to_s.split(" · ").first : "Inicio") %></h1>
+    </div>
+  </div>
+
+  <button type="button" class="search-trigger" data-action="palette#open" aria-label="Buscar en tu biblioteca">
+    <%= icon "search", size: 17 %>
+    <span class="search-trigger-text">Buscar en tu biblioteca…</span>
+    <kbd class="kbd">⌘ K</kbd>
+  </button>
+
+  <div class="topbar-actions">
+    <button type="button" class="icon-btn theme-toggle" data-controller="theme" data-action="theme#toggle" aria-label="Cambiar tema" title="Cambiar tema claro / oscuro">
+      <span class="icon-sun"><%= icon "sun", size: 18 %></span>
+      <span class="icon-moon"><%= icon "moon", size: 18 %></span>
+    </button>
+
+    <a href="<%= quick_add_path %>" class="btn btn-primary btn-sm topbar-add">
+      <%= icon "plus", size: 16 %>
+      <span>Añadir</span>
+    </a>
+
+    <div class="avatar-menu" data-controller="menu">
+      <button type="button" class="avatar avatar-btn" data-action="menu#toggle" aria-haspopup="menu" aria-expanded="false" aria-label="Menú de cuenta">
+        <%= current_user.first_name.first.upcase %>
+      </button>
+      <div class="popover" data-menu-target="panel" hidden>
+        <div class="popover-head">
+          <span class="avatar"><%= current_user.first_name.first.upcase %></span>
+          <div>
+            <strong><%= current_user.display_name %></strong>
+            <small><%= current_user.email_address %></small>
+          </div>
+        </div>
+        <a href="<%= settings_path %>" class="popover-item"><%= icon "settings", size: 16 %> Ajustes</a>
+        <a href="<%= tags_path %>" class="popover-item"><%= icon "tag", size: 16 %> Etiquetas</a>
+        <a href="<%= export_links_path %>" class="popover-item"><%= icon "download", size: 16 %> Exportar CSV</a>
+        <div class="popover-sep"></div>
+        <%= button_to session_path, method: :delete, class: "popover-item is-danger" do %>
+          <%= icon "log-out", size: 16 %> Cerrar sesión
+        <% end %>
+      </div>
+    </div>
+  </div>
+</header>

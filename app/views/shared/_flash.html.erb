@@ -1,0 +1,8 @@
+<% flash.each do |type, message| %>
+  <% next if message.blank? %>
+  <div class="flash flash--<%= type == 'alert' ? 'alert' : 'notice' %>" data-controller="flash" role="status">
+    <span class="flash-icon"><%= icon(type == "alert" ? "alert" : "check", size: 17) %></span>
+    <span class="flash-message"><%= message %></span>
+    <button type="button" class="flash-dismiss" data-action="flash#dismiss" aria-label="Cerrar aviso"><%= icon "x", size: 15 %></button>
+  </div>
+<% end %>

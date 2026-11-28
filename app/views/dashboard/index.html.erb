@@ -1,0 +1,198 @@
+<% content_for :title, "Inicio" %>
+<% content_for :kicker, "Biblioteca privada" %>
+<% content_for :page_heading, "Inicio" %>
+
+<section class="dash-hero">
+  <p class="eyebrow"><%= long_date %><span class="hide-mobile"> · tu sala de lectura</span></p>
+  <h1 class="greeting-line"><%= greeting %>, <em><%= current_user.first_name %></em>.</h1>
+  <p class="greeting-sub">
+    <% if @total.zero? %>
+      Tu biblioteca está esperando su primer hallazgo. Guarda un artículo, un vídeo o ese post que no quieres perder.
+    <% elsif @unread_count.positive? %>
+      Tienes <strong><%= @unread_count %></strong> <%= @unread_count == 1 ? "enlace esperando" : "enlaces esperando" %> su momento.
+      <% if @needs_ai.positive? %>Y <strong><%= @needs_ai %></strong> aún sin clasificar. <% end %>¿Qué descubrimos hoy?
+    <% else %>
+      Todo leído y bien clasificado. Buen momento para añadir algo nuevo a la colección.
+    <% end %>
+  </p>
+
+  <%= form_with url: quick_add_path, method: :post, class: "capture-form" do %>
+    <%= icon "link", size: 18 %>
+    <%= text_field_tag :url, nil, placeholder: "Pega una URL y pulsa Intro…", autocomplete: "off", spellcheck: "false", aria: { label: "URL para guardar" } %>
+    <%= button_tag type: :submit, class: "btn btn-primary btn-sm" do %>
+      <%= icon "plus", size: 15 %><span>Guardar</span>
+    <% end %>
+  <% end %>
+
+  <div class="dash-hero-meta">
+    <span><%= icon "library", size: 13 %> <strong><%= @total %></strong> enlaces en total</span>
+    <span><%= icon "trend", size: 13 %> <strong><%= @this_week %></strong> esta semana</span>
+    <span><%= icon "sparkles", size: 13 %> <strong><%= @ai_count %></strong> clasificados con IA</span>
+    <span><%= icon "star", size: 13 %> <strong><%= @favorite_count %></strong> favoritos</span>
+  </div>
+</section>
+
+<div class="stat-grid">
+  <a href="<%= library_path %>" class="stat-card">
+    <span class="stat-label"><%= icon "library", size: 13 %> Biblioteca</span>
+    <div class="stat-value"><%= @total %></div>
+    <div class="stat-meta"><%= @archived_count %> en el archivo</div>
+    <span class="stat-spark"><%= icon "arrow-up-right", size: 14 %></span>
+  </a>
+  <a href="<%= inbox_path %>" class="stat-card">
+    <span class="stat-label"><%= icon "inbox", size: 13 %> Sin leer</span>
+    <div class="stat-value"><%= @unread_count %></div>
+    <div class="stat-meta"><%= @unread_count.positive? ? "pendientes de descubrir" : "todo al día" %></div>
+    <span class="stat-spark"><%= icon "arrow-up-right", size: 14 %></span>
+  </a>
+  <a href="<%= favorites_path %>" class="stat-card">
+    <span class="stat-label"><%= icon "star", size: 13 %> Favoritos</span>
+    <div class="stat-value"><%= @favorite_count %></div>
+    <div class="stat-meta">lo mejor de tu colección</div>
+    <span class="stat-spark"><%= icon "arrow-up-right", size: 14 %></span>
+  </a>
+  <a href="<%= library_path(status: "ai") %>" class="stat-card">
+    <span class="stat-label"><%= icon "sparkles", size: 13 %> Con IA</span>
+    <div class="stat-value"><%= @ai_count %></div>
+    <div class="stat-meta"><%= @needs_ai.positive? ? "#{@needs_ai} por analizar" : "clasificación al día" %></div>
+    <span class="stat-spark"><%= icon "arrow-up-right", size: 14 %></span>
+  </a>
+</div>
+
+<div class="dash-grid">
+  <div class="dash-col">
+    <% if @in_progress.any? %>
+      <section>
+        <div class="section-head">
+          <h2>Seguir leyendo</h2>
+          <%= link_to "Ver pendientes", inbox_path, class: "link-more" %>
+        </div>
+        <div class="continue-list">
+          <% @in_progress.each_with_index do |link, index| %>
+            <%= link_to link_path(link), class: "continue-item" do %>
+              <span class="progress-ring" style="--progress: <%= [30 + (index * 25), 90].min %>">
+                <%= icon type_icon(link.content_type), size: 15 %>
+              </span>
+              <span class="continue-body">
+                <strong><%= link.display_title %></strong>
+                <small><%= link.domain %> · <%= reading_time_text(link) %> · guardado <%= relative_saved(link.created_at) %></small>
+              </span>
+              <%= icon "chevron-right", size: 16 %>
+            <% end %>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <section>
+      <div class="section-head">
+        <h2><%= @total.zero? ? "Empieza tu biblioteca" : "Recién guardado" %></h2>
+        <% if @total.positive? %><%= link_to "Ver todo", library_path, class: "link-more" %><% end %>
+      </div>
+      <% if @recent.any? %>
+        <div class="links-grid">
+          <% @recent.each do |link| %>
+            <%= render "links/card", link: link %>
+          <% end %>
+        </div>
+      <% else %>
+        <%= render "shared/empty_state",
+          icon_name: "book-open",
+          title: "Una biblioteca vacía es una promesa",
+          description: "Guarda tu primer enlace con el campo de arriba. Alexandria leerá la página, la resumirá y la colocará en su sitio.",
+          action_label: nil,
+          action_path: nil %>
+      <% end %>
+    </section>
+
+    <% if @favorites.any? %>
+      <section>
+        <div class="section-head">
+          <h2>Tus favoritos</h2>
+          <%= link_to "Ver todos", favorites_path, class: "link-more" %>
+        </div>
+        <div class="links-list">
+          <% @favorites.each do |link| %>
+            <%= render "links/card", link: link %>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+  </div>
+
+  <aside class="dash-aside">
+    <div class="panel aside-panel">
+      <div class="aside-title">
+        <span>Tu semana</span>
+        <span><%= @this_week %> nuevos</span>
+      </div>
+      <% max = [@weekly.map(&:last).max.to_i, 1].max %>
+      <div class="week-chart" aria-label="Enlaces guardados en los últimos siete días">
+        <% @weekly.each do |date, count| %>
+          <div class="week-bar <%= 'is-today' if date == Date.current %>" title="<%= date.strftime('%-d %b') %>: <%= count %> enlaces">
+            <i style="height: <%= count.zero? ? 4 : [(count.to_f / max * 100).round, 8].max %>%"></i>
+            <small><%= %w[D L M X J V S][date.wday] %></small>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <% if @categories.any? %>
+      <div class="panel aside-panel">
+        <div class="aside-title">
+          <span>Por categoría</span>
+          <%= link_to "Todas", collections_path %> <%= icon "chevron-right", size: 12 %>
+        </div>
+        <% cat_max = [@categories.values.max.to_i, 1].max %>
+        <div class="category-list">
+          <% @categories.first(6).each do |category, count| %>
+            <%= link_to library_path(category: category), class: "category-row" do %>
+              <span class="cat-name"><%= category %></span>
+              <span class="category-bar"><i style="width: <%= (count.to_f / cat_max * 100).round %>%"></i></span>
+              <span class="cat-count"><%= count %></span>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if @tags.any? %>
+      <div class="panel aside-panel">
+        <div class="aside-title">
+          <span>Etiquetas</span>
+          <%= link_to "Gestionar", tags_path %> <%= icon "chevron-right", size: 12 %>
+        </div>
+        <div class="tag-cloud">
+          <% @tags.each do |tag| %>
+            <%= link_to library_path(tag: tag.slug), class: "tag", style: "--tag-color: #{tag.color}" do %>
+              <span><%= tag.name %></span>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <% unless @ai_configured %>
+      <div class="ai-nudge">
+        <%= icon "sparkles", size: 18 %>
+        <div>
+          <strong>Activa el clasificador IA</strong>
+          <p>Conecta DeepSeek para resúmenes, etiquetas y categorías automáticas en cada enlace.</p>
+          <%= link_to "Configurar en Ajustes →", settings_path %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if @random_pick %>
+      <%= link_to link_path(@random_pick), class: "random-pick" do %>
+        <p class="eyebrow">Para más tarde</p>
+        <h3><%= @random_pick.display_title %></h3>
+        <p><%= @random_pick.excerpt(limit: 150) %></p>
+        <div class="pick-foot">
+          <small><%= @random_pick.domain %> · <%= reading_time_text(@random_pick) %></small>
+          <span class="btn btn-xs">Abrir <%= icon "arrow-up-right", size: 12 %></span>
+        </div>
+      <% end %>
+    <% end %>
+  </aside>
+</div>

@@ -1,0 +1,17 @@
+<nav class="mobile-nav" aria-label="Navegación móvil">
+  <%= link_to root_path, class: "mobile-nav-item #{'is-active' if active_nav?(:home)}" do %>
+    <%= icon "compass", size: 21 %><span>Inicio</span>
+  <% end %>
+  <%= link_to library_path, class: "mobile-nav-item #{'is-active' if active_nav?(:library)}" do %>
+    <%= icon "library", size: 21 %><span>Biblioteca</span>
+  <% end %>
+  <a href="<%= quick_add_path %>" class="mobile-fab" aria-label="Guardar enlace">
+    <%= icon "plus", size: 24 %>
+  </a>
+  <%= link_to ask_path, class: "mobile-nav-item #{'is-active' if active_nav?(:ask)}" do %>
+    <%= icon "sparkles", size: 21 %><span>Preguntar</span>
+  <% end %>
+  <%= link_to settings_path, class: "mobile-nav-item #{'is-active' if active_nav?(:settings)}" do %>
+    <%= icon "user", size: 21 %><span>Cuenta</span>
+  <% end %>
+</nav>

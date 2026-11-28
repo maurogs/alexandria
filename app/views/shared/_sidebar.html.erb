@@ -1,0 +1,76 @@
+<aside class="sidebar" data-controller="menu">
+  <a href="<%= root_path %>" class="brand" aria-label="Alexandria, inicio">
+    <span class="brand-mark"><%= icon "book-open", size: 22 %></span>
+    <span class="brand-word">Alexandria<small>Biblioteca privada</small></span>
+  </a>
+
+  <div class="sidebar-capture">
+    <a href="<%= quick_add_path %>" class="btn btn-primary btn-block">
+      <%= icon "plus", size: 17 %>
+      <span>Guardar enlace</span>
+    </a>
+  </div>
+
+  <nav class="nav" aria-label="Navegación principal">
+    <p class="nav-label">Biblioteca</p>
+    <%= link_to root_path, class: nav_class(:home) do %>
+      <%= icon "compass" %><span>Inicio</span>
+    <% end %>
+    <%= link_to library_path, class: nav_class(:library) do %>
+      <%= icon "library" %><span>Todo</span>
+      <em class="nav-count"><%= sidebar_counts[:all] %></em>
+    <% end %>
+    <%= link_to inbox_path, class: nav_class(:inbox) do %>
+      <%= icon "inbox" %><span>Sin leer</span>
+      <% if sidebar_counts[:unread].positive? %><em class="nav-count is-accent"><%= sidebar_counts[:unread] %></em><% end %>
+    <% end %>
+    <%= link_to favorites_path, class: nav_class(:favorites) do %>
+      <%= icon "star" %><span>Favoritos</span>
+      <% if sidebar_counts[:favorites].positive? %><em class="nav-count"><%= sidebar_counts[:favorites] %></em><% end %>
+    <% end %>
+    <%= link_to archive_path, class: nav_class(:archive) do %>
+      <%= icon "archive" %><span>Archivo</span>
+    <% end %>
+
+    <p class="nav-label">Explorar</p>
+    <%= link_to collections_path, class: nav_class(:collections) do %>
+      <%= icon "layers" %><span>Colecciones</span>
+    <% end %>
+    <%= link_to tags_path, class: nav_class(:tags) do %>
+      <%= icon "tag" %><span>Etiquetas</span>
+      <% if sidebar_counts[:tags].positive? %><em class="nav-count"><%= sidebar_counts[:tags] %></em><% end %>
+    <% end %>
+
+    <p class="nav-label">Inteligencia</p>
+    <%= link_to ask_path, class: nav_class(:ask) do %>
+      <%= icon "sparkles" %><span>Preguntar</span>
+      <em class="nav-badge">IA</em>
+    <% end %>
+  </nav>
+
+  <% if sidebar_tags.any? %>
+    <div class="sidebar-tags">
+      <p class="nav-label">Etiquetas frecuentes</p>
+      <div class="tag-mini-list">
+        <% sidebar_tags.each do |tag| %>
+          <%= link_to library_path(tag: tag.slug), class: "tag-mini" do %>
+            <i style="--tag-color: <%= tag.color %>"></i>
+            <span><%= tag.name %></span>
+            <em><%= tag.links_count %></em>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="sidebar-footer">
+    <a href="<%= settings_path %>" class="sidebar-user">
+      <span class="avatar"><%= current_user.first_name.first.upcase %></span>
+      <span class="sidebar-user-meta">
+        <strong><%= current_user.display_name %></strong>
+        <small><%= current_user.deepseek_configured? ? "IA conectada" : "Configura tu IA" %></small>
+      </span>
+      <%= icon "settings", size: 16 %>
+    </a>
+  </div>
+</aside>

@@ -1,0 +1,10 @@
+<%= turbo_stream.replace "ask_results" do %>
+  <%= render "ask/answer", query: @query, sources: @sources %>
+<% end %>
+
+<%= turbo_stream.prepend "ask_history" do %>
+  <%= link_to query_path(@query), class: "history-item", id: dom_id(@query) do %>
+    <strong><%= @query.question %></strong>
+    <small><%= relative_saved(@query.created_at) %> · <%= Array(@query.link_ids).size %> fuentes</small>
+  <% end %>
+<% end %>

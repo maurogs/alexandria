@@ -1,0 +1,23 @@
+<% content_for :title, "Guardado" %>
+<% content_for :page_heading, "Guardado" %>
+
+<div class="capture-page">
+  <div class="capture-card capture-done">
+    <span class="done-mark"><%= icon "check", size: 30 %></span>
+    <h1><%= @duplicate ? "Ya lo tenías." : "Guardado." %></h1>
+    <p>
+      <% if @duplicate %>
+        Este enlace ya estaba en tu biblioteca. Te llevamos a él.
+      <% else %>
+        Alexandria está leyendo la página y clasificándola. Aparecerá lista en tu biblioteca en unos segundos.
+      <% end %>
+    </p>
+    <div class="done-actions">
+      <% if @link.present? %>
+        <%= link_to "Ver enlace", @link, class: "btn btn-primary" %>
+      <% end %>
+      <a href="<%= library_path %>" class="btn btn-secondary">Ir a la biblioteca</a>
+      <a href="<%= quick_add_path %>" class="btn btn-ghost">Guardar otro</a>
+    </div>
+  </div>
+</div>

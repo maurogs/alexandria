@@ -1,0 +1,95 @@
+<% content_for :title, @link.display_title %>
+<% content_for :kicker, "Enlace guardado" %>
+<% content_for :page_heading, @link.domain.presence || "Enlace" %>
+
+<article class="link-page">
+  <div class="flex items-center gap-2 mb-3">
+    <%= link_to library_path, class: "btn btn-ghost btn-xs" do %><%= icon "arrow-left", size: 13 %> Biblioteca<% end %>
+    <span class="text-xs text-faint"><%= relative_saved(@link.created_at) %></span>
+  </div>
+
+  <div class="link-detail">
+    <div class="detail-main">
+      <div class="detail-hero">
+        <%= render "links/detail_media", link: @link %>
+
+        <%= render "links/detail_header", link: @link %>
+      </div>
+
+      <%= render "links/ai_panel", link: @link %>
+
+      <% if @link.content.present? %>
+        <details class="detail-section extract-details">
+          <summary>
+            <span class="flex items-center gap-2"><%= icon "book-open", size: 15 %> Texto extraído de la página</span>
+            <span class="text-xs text-faint"><%= @link.word_count.presence || @link.content.split.length %> palabras</span>
+          </summary>
+          <div class="extract-text">
+            <%= simple_format(@link.content.truncate(6000), {}, wrapper_tag: "div") %>
+          </div>
+          <p class="text-xs text-faint mt-2">Guardado para que puedas consultarlo aunque la página desaparezca.</p>
+        </details>
+      <% end %>
+
+      <section class="detail-section">
+        <h2>Tus notas</h2>
+        <%= form_with model: @link, url: save_notes_link_path(@link), method: :patch,
+              data: { controller: "notes", notes_url_value: save_notes_link_path(@link) }, class: "notes-form" do |form| %>
+          <%= form.text_area :notes, class: "notes-area", rows: 4,
+                placeholder: "Escribe una idea, una cita o por qué guardaste esto…",
+                data: { notes_target: "field", action: "input->notes#queue" },
+                aria: { label: "Notas privadas" } %>
+          <div class="notes-foot">
+            <span class="flex items-center gap-2">
+              <%= render "links/notes_status", link: @link %>
+              <span class="text-faint" data-notes-target="count"><%= @link.notes.to_s.split.length %> palabras</span>
+            </span>
+            <button type="submit" class="btn btn-ghost btn-xs">Guardar notas</button>
+          </div>
+        <% end %>
+      </section>
+    </div>
+
+    <aside class="detail-aside">
+      <%= render "links/detail_meta", link: @link %>
+
+      <div class="aside-block">
+        <h3>Acciones</h3>
+        <div class="flex wrap gap-2">
+          <button type="button" class="btn btn-secondary btn-xs"
+                  data-controller="copy" data-copy-text-value="<%= @link.canonical_url %>" data-action="copy#copy">
+            <%= icon "copy", size: 13 %> Copiar enlace
+          </button>
+          <button type="button" class="btn btn-secondary btn-xs"
+                  data-controller="share" data-share-title-value="<%= @link.display_title %>" data-share-url-value="<%= @link.canonical_url %>" data-action="share#share">
+            <%= icon "send", size: 13 %> Compartir
+          </button>
+          <%= link_to export_bookmarks_path, class: "btn btn-ghost btn-xs" do %><%= icon "download", size: 13 %> Exportar<% end %>
+        </div>
+      </div>
+
+      <% if @related.any? %>
+        <div class="aside-block">
+          <h3>También te puede interesar</h3>
+          <div class="related-list">
+            <% @related.each do |related| %>
+              <%= link_to link_path(related), class: "related-item" do %>
+                <span class="related-thumb">
+                  <% if related.thumbnail_url.present? %>
+                    <%= image_tag related.thumbnail_url, alt: "", loading: "lazy", referrerpolicy: "no-referrer" %>
+                  <% else %>
+                    <%= icon type_icon(related.content_type), size: 16 %>
+                  <% end %>
+                </span>
+                <span class="related-body">
+                  <strong><%= related.display_title %></strong>
+                  <small><%= related.domain %> · <%= reading_time_text(related) %></small>
+                </span>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </aside>
+  </div>
+</article>

@@ -1,0 +1,91 @@
+<article id="<%= dom_id(link) %>" class="link-card <%= 'is-processing' if link.ai_pending? %>">
+  <%= link_to link_path(link), class: "link-card-media", aria: { label: link.display_title } do %>
+    <span class="media-fallback" style="--hue: <%= domain_hue(link) %>">
+      <span class="media-initial"><%= domain_initial(link) %></span>
+      <span class="media-domain"><%= link.domain %></span>
+    </span>
+    <% if link.thumbnail_url.present? %>
+      <%= image_tag link.thumbnail_url, alt: "", loading: "lazy", referrerpolicy: "no-referrer",
+            data: { controller: "image", action: "error->image#hide" } %>
+    <% end %>
+    <span class="media-badges">
+      <span class="media-type"><%= icon type_icon(link.content_type), size: 11 %><%= link.content_type_label %></span>
+    </span>
+  <% end %>
+
+  <div class="link-card-actions">
+    <%= render "links/favorite_button", link: link %>
+    <div class="card-menu" data-controller="menu">
+      <button type="button" class="fav-btn" data-action="menu#toggle" aria-label="Más acciones" aria-haspopup="menu" aria-expanded="false">
+        <%= icon "more-horizontal", size: 16 %>
+      </button>
+      <div class="popover card-popover" data-menu-target="panel" hidden>
+        <%= button_to mark_read_link_path(link), method: :patch, class: "popover-item" do %>
+          <%= icon "book-open", size: 15 %> Empezar a leer
+        <% end %>
+        <% if link.status == "archived" %>
+          <%= button_to unarchive_link_path(link), method: :patch, class: "popover-item" do %>
+            <%= icon "inbox", size: 15 %> Restaurar
+          <% end %>
+        <% else %>
+          <%= button_to archive_link_path(link, remove: true), method: :patch, class: "popover-item" do %>
+            <%= icon "archive", size: 15 %> Archivar
+          <% end %>
+        <% end %>
+        <%= button_to refresh_metadata_link_path(link), method: :post, class: "popover-item" do %>
+          <%= icon "refresh", size: 15 %> Actualizar datos
+        <% end %>
+        <div class="popover-sep"></div>
+        <%= button_to link_path(link), method: :delete, class: "popover-item is-danger",
+              form: { data: { turbo_confirm: "¿Eliminar este enlace de tu biblioteca?" } } do %>
+          <%= icon "trash", size: 15 %> Eliminar
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="link-card-body">
+    <div class="link-card-meta">
+      <span class="domain"><%= link.domain %></span>
+      <span class="sep"></span>
+      <span><%= relative_saved(link.created_at) %></span>
+      <% if link.category.present? %>
+        <span class="sep"></span>
+        <span class="truncate"><%= link.category %></span>
+      <% end %>
+      <% if link.status == "archived" %>
+        <span class="sep"></span>
+        <span class="badge" style="height:17px;font-size:8px">Archivado</span>
+      <% end %>
+    </div>
+
+    <%= link_to link.display_title, link_path(link), class: "link-card-title" %>
+
+    <p class="link-card-excerpt"><%= link.excerpt(limit: 190) %></p>
+
+    <% if link.ai_status.in?(%w[pending processing]) %>
+      <span class="card-ai-state"><span class="pulse-dot"></span> Analizando con IA…</span>
+    <% elsif link.ai_status == "failed" %>
+      <span class="card-ai-state is-failed"><%= icon "alert", size: 11 %> IA no disponible</span>
+    <% elsif link.ai_status == "skipped" %>
+      <span class="card-ai-state is-skipped"><%= icon "sparkle", size: 11 %> Sin clasificar con IA</span>
+    <% end %>
+
+    <div class="link-card-foot">
+      <div class="link-card-tags">
+        <% link.tags.first(2).each do |tag| %>
+          <%= link_to library_path(tag: tag.slug), class: "tag", style: "--tag-color: #{tag.color}" do %>
+            <span><%= tag.name %></span>
+          <% end %>
+        <% end %>
+        <% if link.tags.size > 2 %>
+          <span class="tag" style="--tag-color: var(--faint)"><span>+<%= link.tags.size - 2 %></span></span>
+        <% end %>
+      </div>
+      <div class="link-card-stats">
+        <% if link.status == "reading" %><span><%= icon "book-open", size: 11 %> Leyendo</span><% end %>
+        <span><%= icon "clock", size: 11 %><%= reading_time_text(link) %></span>
+      </div>
+    </div>
+  </div>
+</article>

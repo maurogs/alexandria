@@ -1,0 +1,44 @@
+<% content_for :title, "Guardar enlace" %>
+<% content_for :kicker, "Captura rápida" %>
+<% content_for :page_heading, "Guardar" %>
+
+<div class="capture-page">
+  <div class="capture-card">
+    <p class="eyebrow"><%= @url.present? ? "Enlace recibido" : "Captura rápida" %></p>
+    <h1><%= @url.present? ? "Casi está." : "Guarda algo bueno." %></h1>
+    <p class="capture-sub">
+      <%= @url.present? ? "Hemos recibido este enlace desde el menú de compartir. Confirma y Alexandria hará el resto." : "Pega una URL y pulsa guardar. La IA leerá la página, la resumirá y le pondrá etiquetas por ti." %>
+    </p>
+
+    <%= form_with url: quick_add_path, method: :post, class: "big-capture-form" do %>
+      <div class="big-capture-input">
+        <%= icon "link", size: 18 %>
+        <%= text_field_tag :url, @url, placeholder: "https://…", autocomplete: "url", autofocus: true, aria: { label: "URL del enlace" } %>
+        <button type="submit" class="btn btn-primary"><%= icon "plus", size: 16 %> Guardar</button>
+      </div>
+      <% if flash[:alert].present? %>
+        <p class="text-sm" style="color: var(--red)"><%= flash[:alert] %></p>
+      <% end %>
+      <div class="capture-note">
+        <span class="chip chip--outline"><%= icon "sparkles", size: 12 %> Resumen con IA</span>
+        <span class="chip chip--outline"><%= icon "tag", size: 12 %> Etiquetas automáticas</span>
+        <span class="chip chip--outline"><%= icon "clock", size: 12 %> Tiempo de lectura</span>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @recent.any? %>
+    <div class="capture-recents">
+      <p class="eyebrow">Guardados recientemente</p>
+      <div class="capture-recent-list mt-2">
+        <% @recent.each do |link| %>
+          <%= link_to link_path(link), class: "capture-recent" do %>
+            <span class="dot"></span>
+            <span><%= link.display_title %></span>
+            <small><%= relative_saved(link.created_at) %></small>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,138 @@
+<% title = case @status
+  when "unread" then "Sin leer"
+  when "favorites" then "Favoritos"
+  when "archived" then "Archivo"
+  else "Biblioteca"
+end %>
+<% content_for :title, title %>
+<% content_for :kicker, "Tu colección" %>
+<% content_for :page_heading, title %>
+
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><%= @total_count %> <%= @total_count == 1 ? "enlace" : "enlaces" %><%= " · filtrados" if @active_filter_count.positive? %></p>
+    <h1 class="page-title"><%= title %></h1>
+    <p class="subtitle">
+      <%= library_subtitle(@status) %>
+    </p>
+  </div>
+  <div class="page-head-actions">
+    <a href="<%= quick_add_path %>" class="btn btn-secondary btn-sm"><%= icon "plus", size: 15 %> Nuevo enlace</a>
+  </div>
+</div>
+
+<div class="library-toolbar">
+  <div class="segmented" role="tablist" aria-label="Estado de lectura">
+    <%= link_to "Todo", filter_url(status: nil), class: ("is-active" if @status == "all") %>
+    <%= link_to filter_url(status: "unread"), class: ("is-active" if @status == "unread") do %>
+      Sin leer <span class="n"><%= sidebar_counts[:unread] %></span>
+    <% end %>
+    <%= link_to filter_url(status: "favorites"), class: ("is-active" if @status == "favorites") do %>
+      Favoritos <span class="n"><%= sidebar_counts[:favorites] %></span>
+    <% end %>
+    <%= link_to filter_url(status: "archived"), class: ("is-active" if @status == "archived") do %>
+      Archivo
+    <% end %>
+  </div>
+
+  <span class="spacer"></span>
+
+  <%= form_with url: library_path, method: :get, class: "toolbar-filters", data: { controller: "filters" } do %>
+    <input type="hidden" name="status" value="<%= @status unless @status == 'all' %>">
+    <input type="hidden" name="view" value="<%= @view %>">
+    <% %w[tag category type q sort].each do |key| %>
+      <% if key == "tag" && params[:tag].present? %><input type="hidden" name="tag" value="<%= params[:tag] %>"><% end %>
+    <% end %>
+
+    <label class="toolbar-search">
+      <%= icon "search", size: 14 %>
+      <input type="search" name="q" value="<%= params[:q] %>" placeholder="Filtrar estos enlaces…"
+             data-filters-target="query" data-action="input->filters#queue" aria-label="Filtrar enlaces">
+    </label>
+
+    <select name="type" class="toolbar-select" data-action="change->filters#submit" aria-label="Tipo de contenido">
+      <option value="">Todos los tipos</option>
+      <% Link::CONTENT_TYPES.each do |type| %>
+        <option value="<%= type %>" <%= "selected" if params[:type] == type %>><%= Link.new(content_type: type).content_type_label %></option>
+      <% end %>
+    </select>
+
+    <select name="category" class="toolbar-select" data-action="change->filters#submit" aria-label="Categoría">
+      <option value="">Toda categoría</option>
+      <% @categories.each do |category| %>
+        <option value="<%= category %>" <%= "selected" if params[:category] == category %>><%= category %></option>
+      <% end %>
+    </select>
+
+    <select name="sort" class="toolbar-select" data-action="change->filters#submit" aria-label="Ordenar">
+      <option value="">Más recientes</option>
+      <option value="oldest" <%= "selected" if params[:sort] == "oldest" %>>Más antiguos</option>
+      <option value="title" <%= "selected" if params[:sort] == "title" %>>Título A–Z</option>
+      <option value="reading_time" <%= "selected" if params[:sort] == "reading_time" %>>Lectura corta</option>
+    </select>
+  <% end %>
+
+  <div class="view-toggle" aria-label="Vista">
+    <%= link_to filter_url(view: "grid"), class: ("is-active" if @view == "grid"), aria: { label: "Vista de cuadrícula" }, title: "Cuadrícula" do %><%= icon "grid", size: 14 %><% end %>
+    <%= link_to filter_url(view: "list"), class: ("is-active" if @view == "list"), aria: { label: "Vista de lista" }, title: "Lista" do %><%= icon "list", size: 15 %><% end %>
+  </div>
+</div>
+
+<% if params[:q].present? || params[:tag].present? || params[:type].present? || params[:category].present? %>
+  <div class="active-filters">
+    <span class="text-xs text-faint">Filtrando por:</span>
+    <% if params[:q].present? %>
+      <span class="filter-pill"><%= icon "search", size: 11 %> «<%= params[:q] %>» <%= link_to filter_url(q: nil), aria: { label: "Quitar búsqueda" } do %><%= icon "x", size: 10 %><% end %></span>
+    <% end %>
+    <% if params[:tag].present? %>
+      <% tag = current_user.tags.find_by(slug: params[:tag]) %>
+      <span class="filter-pill"><%= icon "tag", size: 11 %> <%= tag&.name || params[:tag] %> <%= link_to filter_url(tag: nil), aria: { label: "Quitar etiqueta" } do %><%= icon "x", size: 10 %><% end %></span>
+    <% end %>
+    <% if params[:type].present? %>
+      <span class="filter-pill"><%= icon type_icon(params[:type]), size: 11 %> <%= Link.new(content_type: params[:type]).content_type_label %> <%= link_to filter_url(type: nil), aria: { label: "Quitar tipo" } do %><%= icon "x", size: 10 %><% end %></span>
+    <% end %>
+    <% if params[:category].present? %>
+      <span class="filter-pill"><%= params[:category] %> <%= link_to filter_url(category: nil), aria: { label: "Quitar categoría" } do %><%= icon "x", size: 10 %><% end %></span>
+    <% end %>
+    <%= link_to "Limpiar todo", filter_url(q: nil, tag: nil, type: nil, category: nil), class: "text-xs text-muted" %>
+  </div>
+<% end %>
+
+<% if @links.any? %>
+  <div class="library-meta">
+    <span>Mostrando <%= (@page - 1) * @per_page + 1 %>–<%= [@page * @per_page, @total_count].min %> de <%= @total_count %></span>
+    <span class="flex items-center gap-1"><%= icon "sparkles", size: 11 %> Los nuevos se clasifican solos</span>
+  </div>
+
+  <div class="<%= @view == 'list' ? 'links-list' : 'links-grid' %>">
+    <% @links.each do |link| %>
+      <%= render "links/card", link: link %>
+    <% end %>
+  </div>
+
+  <% if @total_pages > 1 %>
+    <nav class="pagination" aria-label="Paginación">
+      <% if @page > 1 %>
+        <%= link_to filter_url(page: @page - 1), aria: { label: "Página anterior" } do %><%= icon "chevron-left", size: 14 %><% end %>
+      <% end %>
+      <% (1..@total_pages).each do |page| %>
+        <% next if @total_pages > 7 && (page - @page).abs > 2 && page != 1 && page != @total_pages %>
+        <% if page == @page %>
+          <span class="is-current"><%= page %></span>
+        <% else %>
+          <%= link_to page, filter_url(page: page) %>
+        <% end %>
+      <% end %>
+      <% if @page < @total_pages %>
+        <%= link_to filter_url(page: @page + 1), aria: { label: "Página siguiente" } do %><%= icon "chevron-right", size: 14 %><% end %>
+      <% end %>
+    </nav>
+  <% end %>
+<% else %>
+  <%= render "shared/empty_state",
+    icon_name: params[:q].present? ? "search" : "library",
+    title: params[:q].present? ? "Sin resultados para «#{params[:q]}»" : "No hay enlaces aquí",
+    description: params[:q].present? ? "Prueba con otras palabras, revisa la ortografía o busca por etiqueta y categoría." : "Cuando guardes enlaces aparecerán aquí, ordenados y listos para leer.",
+    action_label: params[:q].present? ? "Limpiar filtros" : "Guardar un enlace",
+    action_path: params[:q].present? ? library_path : quick_add_path %>
+<% end %>

@@ -1,0 +1,48 @@
+<% content_for :title, "Iniciar sesión" %>
+
+<div class="auth-visual">
+  <a href="<%= root_path %>" class="brand">
+    <span class="brand-mark"><%= icon "book-open", size: 22 %></span>
+    <span class="brand-word">Alexandria<small>Biblioteca privada</small></span>
+  </a>
+  <div class="auth-quote">
+    <blockquote>«Guardar es el primer acto de <em>recordar</em>. Leer es el segundo.»</blockquote>
+    <cite>Una biblioteca para todo lo que te importa</cite>
+  </div>
+  <div class="auth-features">
+    <span class="auth-feature"><%= icon "sparkles", size: 14 %> Clasificación automática con IA</span>
+    <span class="auth-feature"><%= icon "smartphone", size: 14 %> Captura desde el menú de compartir</span>
+    <span class="auth-feature"><%= icon "lock", size: 14 %> Privada, local y tuya</span>
+  </div>
+</div>
+
+<div class="auth-form-side">
+  <div class="auth-form-wrap">
+    <a href="<%= root_path %>" class="brand auth-logo-mobile">
+      <span class="brand-mark"><%= icon "book-open", size: 20 %></span>
+      <span class="brand-word">Alexandria<small>Biblioteca privada</small></span>
+    </a>
+    <h1>Qué gusto verte.</h1>
+    <p class="auth-sub">Entra en tu biblioteca. Tus enlaces te están esperando.</p>
+
+    <%= form_with url: session_path do |form| %>
+      <div class="field">
+        <%= form.label :email_address, "Email" %>
+        <%= form.email_field :email_address, class: "input", placeholder: "tu@email.com", autofocus: true, autocomplete: "username", required: true %>
+      </div>
+      <div class="field">
+        <div class="flex items-center justify-between">
+          <%= form.label :password, "Contraseña" %>
+          <%= link_to "¿La olvidaste?", new_password_path, style: "font-size:11px;color:var(--accent)" %>
+        </div>
+        <%= form.password_field :password, class: "input", autocomplete: "current-password", required: true %>
+      </div>
+      <%= form.submit "Entrar", class: "btn btn-primary btn-block" %>
+    <% end %>
+
+    <div class="auth-note mt-4">
+      <%= icon "lock", size: 14 %>
+      <span>Tu biblioteca es privada. Los enlaces, notas y claves de API se quedan en este servidor.</span>
+    </div>
+  </div>
+</div>

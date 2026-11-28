@@ -1,0 +1,37 @@
+<div id="<%= dom_id(link, :meta) %>">
+  <div class="aside-block">
+    <h3>Detalles</h3>
+    <dl class="meta-list">
+      <div class="meta-row"><dt>Sitio</dt><dd><%= link.site_name.presence || link.domain %></dd></div>
+      <% if link.author.present? %><div class="meta-row"><dt>Autor</dt><dd><%= link.author %></dd></div><% end %>
+      <% if link.published_at.present? %><div class="meta-row"><dt>Publicado</dt><dd><%= link.published_at.strftime("%-d %b %Y") %></dd></div><% end %>
+      <div class="meta-row"><dt>Guardado</dt><dd><%= link.created_at.strftime("%-d %b %Y") %></dd></div>
+      <div class="meta-row"><dt>Lectura</dt><dd><%= reading_time_text(link) %></dd></div>
+      <% if link.word_count.present? %><div class="meta-row"><dt>Palabras</dt><dd><%= number_with_delimiter(link.word_count) %></dd></div><% end %>
+      <div class="meta-row"><dt>Tipo</dt><dd><%= link.content_type_label %></dd></div>
+      <% if link.category.present? %><div class="meta-row"><dt>Categoría</dt><dd><%= link_to link.category, library_path(category: link.category) %></dd></div><% end %>
+      <% if link.language.present? %><div class="meta-row"><dt>Idioma</dt><dd><%= link.language.upcase %></dd></div><% end %>
+      <% if link.metadata["subreddit"].present? %><div class="meta-row"><dt>Comunidad</dt><dd><%= link.metadata["subreddit"] %></dd></div><% end %>
+    </dl>
+  </div>
+
+  <div class="aside-block mt-2">
+    <h3>Etiquetas</h3>
+    <div class="detail-tags mb-3">
+      <% if link.tags.any? %>
+        <% link.tags.each do |tag| %>
+          <%= link_to library_path(tag: tag.slug), class: "tag", style: "--tag-color: #{tag.color}" do %><span><%= tag.name %></span><% end %>
+        <% end %>
+      <% else %>
+        <span class="text-xs text-faint">Sin etiquetas todavía.</span>
+      <% end %>
+    </div>
+    <%= form_with model: link, url: link_path(link), method: :patch, class: "tag-edit-form" do |form| %>
+      <div class="input-group">
+        <%= text_field_tag "link[tag_list]", link.tags.map(&:name).join(", "), class: "input", placeholder: "diseño, rails, ia…", aria: { label: "Etiquetas separadas por comas" } %>
+        <%= button_tag type: :submit, class: "btn btn-secondary btn-sm", aria: { label: "Guardar etiquetas" } do %><%= icon "check", size: 14 %><% end %>
+      </div>
+      <p class="hint mt-1">Separa las etiquetas con comas.</p>
+    <% end %>
+  </div>
+</div>

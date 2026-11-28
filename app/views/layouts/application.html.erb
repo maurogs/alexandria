@@ -1,29 +1,66 @@
 <!DOCTYPE html>
-<html>
+<html lang="es" data-theme="light">
   <head>
-    <title><%= content_for(:title) || "Alinxandria" %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta charset="utf-8">
+    <title><%= content_for(:title) || page_title %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Alinxandria">
+    <meta name="application-name" content="Alexandria">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#FBF7EF">
+    <meta name="description" content="Tu biblioteca personal de enlaces, clasificada con IA.">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Inter:wght@400;450;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="manifest" href="<%= pwa_manifest_path(format: :json) %>">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="icon" href="/icons/icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link rel="mask-icon" href="/icon.svg" color="#B45309">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+
+    <script>
+      (function() {
+        try {
+          var saved = localStorage.getItem("alexandria-theme");
+          var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", theme === "dark" ? "#141210" : "#FBF7EF");
+        } catch (e) {}
+      })();
+    </script>
   </head>
 
-  <body>
-    <%= yield %>
+  <body class="app-body" data-controller="palette">
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <div class="app-shell">
+      <%= render "shared/sidebar" %>
+
+      <div class="app-main">
+        <%= render "shared/topbar" %>
+
+        <main id="main" class="page">
+          <div id="flash" class="flash-stack"><%= render "shared/flash" %></div>
+          <%= yield %>
+        </main>
+      </div>
+    </div>
+
+    <%= render "shared/mobile_nav" %>
+    <%= render "shared/command_palette" %>
+
+    <div id="toasts" class="toast-stack" aria-live="polite"></div>
+    <%= turbo_stream_from current_user, :links if authenticated? %>
   </body>
 </html>

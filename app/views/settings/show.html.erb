@@ -1,0 +1,287 @@
+<% content_for :title, "Ajustes" %>
+<% content_for :kicker, "Configuración" %>
+<% content_for :page_heading, "Ajustes" %>
+
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Tu espacio</p>
+    <h1 class="page-title">Ajustes</h1>
+    <p class="subtitle">Conecta la inteligencia artificial, prepara tu móvil para capturar enlaces y decide qué hacer con tus datos.</p>
+  </div>
+</div>
+
+<div class="settings-layout">
+  <nav class="settings-nav" aria-label="Secciones de ajustes">
+    <a href="#perfil" class="is-active"><%= icon "user", size: 14 %> Perfil</a>
+    <a href="#ia"><%= icon "sparkles", size: 14 %> Inteligencia artificial</a>
+    <a href="#telegram"><%= icon "bot", size: 14 %> Telegram</a>
+    <a href="#movil"><%= icon "smartphone", size: 14 %> Captura móvil</a>
+    <a href="#datos"><%= icon "download", size: 14 %> Datos</a>
+    <a href="#seguridad"><%= icon "lock", size: 14 %> Seguridad</a>
+    <a href="#cuenta"><%= icon "alert", size: 14 %> Cuenta</a>
+  </nav>
+
+  <div class="settings-main">
+    <section class="settings-section" id="perfil">
+      <div class="settings-section-head">
+        <span class="sec-icon"><%= icon "user", size: 17 %></span>
+        <div>
+          <h2>Perfil</h2>
+          <p>Cómo te llamas y dónde te escribimos.</p>
+        </div>
+      </div>
+      <div class="settings-body">
+        <%= form_with model: current_user, url: settings_path, method: :patch, class: "form-stack" do |form| %>
+          <input type="hidden" name="section" value="profile">
+          <div class="form-row">
+            <div class="field">
+              <%= form.label :name, "Nombre" %>
+              <%= form.text_field :name, class: "input", placeholder: "Tu nombre" %>
+            </div>
+            <div class="field">
+              <%= form.label :email_address, "Email" %>
+              <%= form.email_field :email_address, class: "input", required: true %>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <%= form.submit "Guardar perfil", class: "btn btn-primary btn-sm" %>
+          </div>
+        <% end %>
+      </div>
+    </section>
+
+    <section class="settings-section" id="ia">
+      <div class="settings-section-head">
+        <span class="sec-icon"><%= icon "sparkles", size: 17 %></span>
+        <div>
+          <h2>Inteligencia artificial</h2>
+          <p>DeepSeek lee cada página, la resume y la clasifica automáticamente.</p>
+        </div>
+        <span class="head-status badge <%= current_user.deepseek_configured? ? 'badge--green' : '' %>">
+          <%= current_user.deepseek_configured? ? "Conectada" : "Sin configurar" %>
+        </span>
+      </div>
+      <div class="settings-body">
+        <%= form_with model: current_user, url: settings_path, method: :patch, class: "form-stack" do |form| %>
+          <input type="hidden" name="section" value="profile">
+          <div class="field">
+            <%= form.label :deepseek_api_key, "API key de DeepSeek" %>
+            <div class="input-affix" data-controller="reveal">
+              <%= form.password_field :deepseek_api_key, class: "input", autocomplete: "off",
+                    placeholder: current_user.deepseek_api_key.present? ? "•••••••••••••••• (guardada)" : "sk-…",
+                    data: { reveal_target: "input" } %>
+              <button type="button" class="affix-btn" data-action="reveal#toggle" aria-label="Mostrar u ocultar la clave">
+                <span data-reveal-target="show"><%= icon "eye", size: 16 %></span>
+                <span data-reveal-target="hide" hidden><%= icon "eye-off", size: 16 %></span>
+              </button>
+            </div>
+            <p class="hint">Se guarda solo en tu base de datos. También puedes usar la variable de entorno <code class="mono">DEEPSEEK_API_KEY</code>. Consigue una en <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener" style="color:var(--accent)">platform.deepseek.com</a>.</p>
+          </div>
+          <div class="field" style="max-width:280px">
+            <%= form.label :deepseek_model, "Modelo" %>
+            <%= form.select :deepseek_model, [ ["DeepSeek Chat (rápido y económico)", "deepseek-chat"], ["DeepSeek Reasoner (más reflexivo)", "deepseek-reasoner"] ], {}, class: "select" %>
+          </div>
+          <div class="settings-actions">
+            <%= form.submit "Guardar IA", class: "btn btn-primary btn-sm" %>
+            <% if current_user.deepseek_api_key.present? %>
+              <button type="submit" name="clear_deepseek" value="1" class="btn btn-ghost btn-sm" formnovalidate>Borrar clave</button>
+            <% end %>
+          </div>
+        <% end %>
+
+        <div class="divider"></div>
+
+        <div class="flex wrap gap-2 items-center">
+          <%= button_to test_ai_settings_path, method: :post, class: "btn btn-secondary btn-sm" do %>
+            <%= icon "zap", size: 14 %> Probar conexión
+          <% end %>
+          <%= button_to reprocess_settings_path, method: :post, class: "btn btn-secondary btn-sm" do %>
+            <%= icon "refresh", size: 14 %> Reanalizar pendientes
+          <% end %>
+          <% if @ai_pending.positive? %>
+            <span class="text-xs text-faint"><%= @ai_pending %> enlaces sin clasificar</span>
+          <% end %>
+        </div>
+        <p class="hint">La clasificación ocurre en segundo plano. Si acabas de añadir la clave, pulsa «Reanalizar pendientes» para procesar lo que ya tenías guardado.</p>
+      </div>
+    </section>
+
+    <section class="settings-section" id="telegram">
+      <div class="settings-section-head">
+        <span class="sec-icon"><%= icon "bot", size: 17 %></span>
+        <div>
+          <h2>Telegram</h2>
+          <p>La forma más rápida de guardar desde el móvil, incluso sin abrir la app.</p>
+        </div>
+        <span class="head-status badge <%= current_user.telegram_configured? ? 'badge--green' : '' %>">
+          <%= current_user.telegram_configured? ? "Vinculado" : "Sin configurar" %>
+        </span>
+      </div>
+      <div class="settings-body">
+        <div class="integration-steps">
+          <div class="integration-step"><span>Abre Telegram y habla con <strong>@BotFather</strong>. Envía <code class="mono">/newbot</code> y copia el token que te da.</span></div>
+          <div class="integration-step"><span>Pega el token aquí abajo y guarda.</span></div>
+          <div class="integration-step"><span>Busca tu bot por su nombre y envíale <strong>/start</strong>. Alexandria vinculará tu chat automáticamente.</span></div>
+          <div class="integration-step"><span>A partir de ahí, comparte cualquier enlace con el bot. Se guardará y clasificará solo.</span></div>
+        </div>
+
+        <%= form_with model: current_user, url: settings_path, method: :patch, class: "form-stack" do |form| %>
+          <input type="hidden" name="section" value="profile">
+          <div class="form-row">
+            <div class="field">
+              <%= form.label :telegram_bot_token, "Token del bot" %>
+              <%= form.password_field :telegram_bot_token, class: "input", autocomplete: "off",
+                    placeholder: current_user.telegram_bot_token.present? ? "•••••••••••••••• (guardado)" : "123456789:AA…" %>
+            </div>
+            <div class="field">
+              <%= form.label :telegram_chat_id, "Chat ID (se rellena solo)" %>
+              <%= form.text_field :telegram_chat_id, class: "input", placeholder: "Pulsa /start en el bot", readonly: true %>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <%= form.submit "Guardar Telegram", class: "btn btn-primary btn-sm" %>
+            <% if current_user.telegram_bot_token.present? %>
+              <button type="submit" name="clear_telegram" value="1" class="btn btn-ghost btn-sm" formnovalidate>Desconectar</button>
+            <% end %>
+            <%= button_to test_telegram_settings_path, method: :post, class: "btn btn-secondary btn-sm" do %>
+              <%= icon "send", size: 14 %> Enviar prueba
+            <% end %>
+          </div>
+        <% end %>
+
+        <p class="hint">Alexandria consulta los mensajes del bot cada 30 segundos mientras el servidor esté en marcha. No necesitas abrir ningún puerto ni configurar webhooks. Comandos: <code class="mono">/buscar</code>, <code class="mono">/ultimos</code>, <code class="mono">/aleatorio</code>.</p>
+      </div>
+    </section>
+
+    <section class="settings-section" id="movil">
+      <div class="settings-section-head">
+        <span class="sec-icon"><%= icon "smartphone", size: 17 %></span>
+        <div>
+          <h2>Captura desde el móvil</h2>
+          <p>Instala Alexandria como app y comparte enlaces desde cualquier navegador.</p>
+        </div>
+      </div>
+      <div class="settings-body">
+        <div class="integration-steps">
+          <div class="integration-step"><span><strong>Android:</strong> abre esta web en Chrome, toca el menú y elige <strong>«Añadir a pantalla de inicio»</strong>. Después, en cualquier página, Compartir → Alexandria.</span></div>
+          <div class="integration-step"><span><strong>iPhone:</strong> abre esta web en Safari, toca Compartir y elige <strong>«Añadir a pantalla de inicio»</strong>. iOS no permite compartir directamente con webs, así que usa el bot de Telegram o el Atajo de abajo.</span></div>
+          <div class="integration-step"><span><strong>Atajo de iOS:</strong> crea un Atajo con la acción «Obtener URLs de Safari» y una llamada <strong>POST</strong> a <code class="mono"><%= api_v1_links_url %></code> con la cabecera <code class="mono">Authorization: Bearer TU_TOKEN</code> y el cuerpo JSON <code class="mono">{"url": "URL"}</code>.</span></div>
+        </div>
+
+        <div class="field">
+          <span class="label">Token personal de API</span>
+          <div class="token-field">
+            <input class="input" value="<%= current_user.api_token %>" readonly data-token-field>
+            <button type="button" class="btn btn-secondary btn-sm" data-controller="copy" data-copy-text-value="<%= current_user.api_token %>" data-action="copy#copy" aria-label="Copiar token">
+              <%= icon "copy", size: 14 %> Copiar
+            </button>
+          </div>
+          <p class="hint">Úsalo en atajos, scripts o la app Shortcuts. No lo compartas.</p>
+        </div>
+
+        <div class="code-block"><button type="button" class="copy-btn" data-controller="copy" data-copy-text-value="curl -X POST <%= api_v1_links_url %> -H 'Authorization: Bearer <%= current_user.api_token %>' -H 'Content-Type: application/json' -d '{\"url\":\"https://example.com\"}'" data-action="copy#copy" aria-label="Copiar ejemplo"><%= icon "copy", size: 13 %></button>curl -X POST <%= api_v1_links_url %> \
+  -H "Authorization: Bearer <%= current_user.api_token %>" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com"}'</div>
+
+        <div class="settings-actions">
+          <%= button_to regenerate_token_settings_path, method: :post, class: "btn btn-secondary btn-sm" do %>
+            <%= icon "refresh", size: 14 %> Regenerar token
+          <% end %>
+          <button type="button" class="btn btn-ghost btn-sm" data-controller="install" data-action="install#prompt" hidden>Instalar app</button>
+          <a href="<%= quick_add_path %>" class="btn btn-ghost btn-sm">Abrir captura rápida</a>
+        </div>
+
+        <div class="auth-note">
+          <%= icon "alert", size: 14 %>
+          <span><strong>Nota:</strong> para que el menú «Compartir con Alexandria» funcione, la app debe estar instalada desde este mismo dominio y servida por HTTPS. En local puedes probar el flujo con <code class="mono">ngrok</code> o desde la red local.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-section" id="datos">
+      <div class="settings-section-head">
+        <span class="sec-icon"><%= icon "download", size: 17 %></span>
+        <div>
+          <h2>Tus datos</h2>
+          <p>Tu biblioteca es tuya. Llévatela cuando quieras, sin dependencias.</p>
+        </div>
+      </div>
+      <div class="settings-body">
+        <dl class="meta-list">
+          <div class="meta-row"><dt>Enlaces guardados</dt><dd><%= @link_count %></dd></div>
+          <div class="meta-row"><dt>Etiquetas</dt><dd><%= current_user.tags.count %></dd></div>
+          <div class="meta-row"><dt>Preguntas realizadas</dt><dd><%= current_user.queries.count %></dd></div>
+        </dl>
+        <div class="settings-actions">
+          <%= link_to export_links_path, class: "btn btn-secondary btn-sm" do %><%= icon "download", size: 14 %> Exportar CSV<% end %>
+          <%= link_to export_bookmarks_path, class: "btn btn-secondary btn-sm", data: { turbo: false } do %><%= icon "bookmark", size: 14 %> Exportar marcadores HTML<% end %>
+          <%= button_to reprocess_settings_path(all: true), method: :post, class: "btn btn-ghost btn-sm" do %><%= icon "sparkles", size: 14 %> Reanalizar todo con IA<% end %>
+        </div>
+        <p class="hint">El CSV incluye resumen, etiquetas, notas y puntos clave. El HTML se puede importar en cualquier navegador.</p>
+      </div>
+    </section>
+
+    <section class="settings-section" id="seguridad">
+      <div class="settings-section-head">
+        <span class="sec-icon"><%= icon "lock", size: 17 %></span>
+        <div>
+          <h2>Seguridad</h2>
+          <p>Cambia la contraseña de acceso a tu biblioteca.</p>
+        </div>
+      </div>
+      <div class="settings-body">
+        <%= form_with url: settings_path, method: :patch, class: "form-stack" do %>
+          <input type="hidden" name="section" value="password">
+          <div class="field">
+            <label for="current_password">Contraseña actual</label>
+            <input type="password" name="current_password" id="current_password" class="input" autocomplete="current-password" required>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="password">Nueva contraseña</label>
+              <input type="password" name="password" id="password" class="input" autocomplete="new-password" required>
+            </div>
+            <div class="field">
+              <label for="password_confirmation">Repite la nueva contraseña</label>
+              <input type="password" name="password_confirmation" id="password_confirmation" class="input" autocomplete="new-password" required>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Actualizar contraseña</button>
+          </div>
+        <% end %>
+      </div>
+    </section>
+
+    <section class="settings-section danger-zone" id="cuenta">
+      <div class="settings-section-head">
+        <span class="sec-icon"><%= icon "alert", size: 17 %></span>
+        <div>
+          <h2>Zona delicada</h2>
+          <p>Acciones irreversibles sobre tu cuenta y tu biblioteca.</p>
+        </div>
+      </div>
+      <div class="settings-body">
+        <div class="flex items-center justify-between gap-3 wrap">
+          <div>
+            <strong style="font-size:12.5px">Cerrar sesión</strong>
+            <p class="hint">Tendrás que volver a introducir tu contraseña.</p>
+          </div>
+          <%= button_to session_path, method: :delete, class: "btn btn-secondary btn-sm" do %><%= icon "log-out", size: 14 %> Cerrar sesión<% end %>
+        </div>
+        <div class="divider"></div>
+        <%= form_with url: delete_links_settings_path, method: :delete, class: "form-stack" do %>
+          <div class="field">
+            <label for="confirm_delete">Eliminar todos los enlaces</label>
+            <p class="hint">Se borrarán <%= @link_count %> enlaces, sus notas y etiquetas. No se puede deshacer. Escribe <strong>ELIMINAR</strong> para confirmar.</p>
+            <input type="text" name="confirm" id="confirm_delete" class="input" placeholder="ELIMINAR" autocomplete="off" style="max-width:220px">
+          </div>
+          <div class="settings-actions">
+            <button type="submit" class="btn btn-danger btn-sm" data-turbo-confirm="¿Seguro que quieres borrar toda tu biblioteca?"><%= icon "trash", size: 14 %> Vaciar biblioteca</button>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  </div>
+</div>

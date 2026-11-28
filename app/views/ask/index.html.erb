@@ -1,0 +1,78 @@
+<% content_for :title, "Preguntar" %>
+<% content_for :kicker, "Inteligencia" %>
+<% content_for :page_heading, "Preguntar" %>
+
+<div class="ask-hero">
+  <p class="eyebrow no-rule" style="justify-content:center">Habla con tu biblioteca</p>
+  <h1>¿Qué quieres <em>recordar</em> hoy?</h1>
+  <p>Alexandria busca en todo lo que has guardado y te responde citando tus propias fuentes.</p>
+</div>
+
+<%= form_with url: ask_path, method: :post, id: "ask-form", class: "ask-box", data: { controller: "ask", action: "submit->ask#loading" } do %>
+  <textarea name="question" id="ask_question" rows="2" placeholder="¿Qué ideas sobre diseño editorial he guardado? ¿Qué tutoriales de Rails tengo pendientes?" data-ask-target="input" data-action="input->ask#autogrow keydown->ask#keydown" aria-label="Pregunta sobre tu biblioteca"></textarea>
+  <div class="ask-box-foot">
+    <small><%= icon "sparkles", size: 11 %> Responde solo con tus enlaces guardados</small>
+    <button type="submit" class="btn btn-primary btn-sm" data-ask-target="button">
+      <%= icon "send", size: 14 %> Preguntar
+    </button>
+  </div>
+  <div class="ask-loading" data-ask-target="loading">
+    <span class="spin"><%= icon "loader", size: 16 %></span>
+    <span>Rebuscando entre tus enlaces y escribiendo una respuesta…</span>
+  </div>
+<% end %>
+
+<div class="ask-suggestions">
+  <% [ "¿Qué ideas sobre inteligencia artificial he guardado?", "Resume lo mejor que tengo sobre diseño", "¿Qué lecturas pendientes me recomiendas?", "¿Qué he guardado sobre Rails?" ].each do |suggestion| %>
+    <button type="button" class="ask-suggestion" data-action="ask#suggest" data-value="<%= suggestion %>"><%= suggestion %></button>
+  <% end %>
+</div>
+
+<div class="ask-layout">
+  <div id="ask_results">
+    <% if @query.present? && @query.answer.present? %>
+      <%= render "ask/answer", query: @query, sources: @sources %>
+    <% else %>
+      <div class="panel panel-pad">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="answer-avatar" style="display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent)"><%= icon "sparkles", size: 15 %></span>
+          <strong style="font-size:12px">El bibliotecario</strong>
+        </div>
+        <p class="answer-body" style="font-size:17px; color:var(--muted)">
+          Todavía no me has preguntado nada. Prueba con una idea, un tema o un proyecto: buscaré en tus enlaces y te diré qué tienes guardado.
+        </p>
+        <% if @queries.any? %>
+          <div class="mt-3">
+            <p class="eyebrow">Tu última pregunta</p>
+            <%= link_to query_path(@queries.first), class: "history-item mt-2" do %>
+              <strong><%= @queries.first.question %></strong>
+              <small><%= relative_saved(@queries.first.created_at) %></small>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <aside class="ask-history-wrap">
+    <div class="aside-block">
+      <h3>Preguntas recientes</h3>
+      <div class="ask-history" id="ask_history">
+        <% if @queries.any? %>
+          <% @queries.each do |query| %>
+            <%= link_to query_path(query), class: "history-item", id: dom_id(query) do %>
+              <strong><%= query.question %></strong>
+              <small><%= relative_saved(query.created_at) %> · <%= Array(query.link_ids).size %> fuentes</small>
+            <% end %>
+          <% end %>
+        <% else %>
+          <p class="text-xs text-faint">Tus preguntas aparecerán aquí para volver a ellas.</p>
+        <% end %>
+      </div>
+    </div>
+    <div class="aside-block mt-2">
+      <h3>Cómo preguntar mejor</h3>
+      <p class="text-xs text-muted" style="line-height:1.6">Pregunta por ideas, no por URLs. «¿Qué he guardado sobre hábitos?» funciona mejor que «hábitos». Cuanto más concreto, mejor responde.</p>
+    </div>
+  </aside>
+</div>

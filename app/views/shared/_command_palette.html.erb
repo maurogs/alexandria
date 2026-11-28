@@ -1,0 +1,38 @@
+<dialog class="palette" aria-label="Buscar en la biblioteca">
+  <div class="palette-panel">
+    <div class="palette-search">
+      <%= icon "search", size: 20, class_name: "palette-search-icon" %>
+      <input type="text" data-palette-target="input" data-action="input->palette#search keydown->palette#keydown"
+             placeholder="Busca enlaces, etiquetas, categorías…" autocomplete="off" spellcheck="false"
+             aria-label="Buscar en tu biblioteca">
+      <button type="button" class="palette-close" data-action="palette#close" aria-label="Cerrar búsqueda"><%= icon "x", size: 17 %></button>
+    </div>
+
+    <div class="palette-results" data-palette-target="results" role="listbox" aria-label="Resultados">
+      <p class="palette-hint">Empieza a escribir para buscar en tu biblioteca.</p>
+      <div class="palette-quick">
+        <a class="palette-item" href="<%= quick_add_path %>" role="option">
+          <span class="palette-item-icon"><%= icon "plus", size: 18 %></span>
+          <span class="palette-item-body"><strong>Guardar un enlace nuevo</strong><small>Pega una URL y deja que la IA la clasifique</small></span>
+          <%= icon "chevron-right", size: 16 %>
+        </a>
+        <a class="palette-item" href="<%= ask_path %>" role="option">
+          <span class="palette-item-icon"><%= icon "sparkles", size: 18 %></span>
+          <span class="palette-item-body"><strong>Preguntar a la biblioteca</strong><small>Encuentra ideas en todo lo que has guardado</small></span>
+          <%= icon "chevron-right", size: 16 %>
+        </a>
+        <a class="palette-item" href="<%= inbox_path %>" role="option">
+          <span class="palette-item-icon"><%= icon "inbox", size: 18 %></span>
+          <span class="palette-item-body"><strong>Ver pendientes</strong><small>Tienes <%= sidebar_counts[:unread] %> enlaces sin leer</small></span>
+          <%= icon "chevron-right", size: 16 %>
+        </a>
+      </div>
+    </div>
+
+    <div class="palette-footer">
+      <span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> navegar</span>
+      <span><kbd class="kbd">↵</kbd> abrir</span>
+      <span><kbd class="kbd">esc</kbd> cerrar</span>
+    </div>
+  </div>
+</dialog>

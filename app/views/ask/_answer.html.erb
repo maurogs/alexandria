@@ -1,0 +1,33 @@
+<div class="answer-card">
+  <div class="answer-head">
+    <span class="answer-avatar"><%= icon "sparkles", size: 15 %></span>
+    <div>
+      <strong>Alexandria</strong>
+      <small>Basado en <%= sources.size %> <%= sources.size == 1 ? "fuente tuya" : "fuentes tuyas" %></small>
+    </div>
+    <span class="badge badge--green" style="margin-left:auto"><%= icon "check", size: 10 %> Citado</span>
+  </div>
+
+  <h2 class="answer-question"><%= query.question %></h2>
+  <div class="answer-body"><%= safe_markdown(query.answer) %></div>
+
+  <% if sources.any? %>
+    <div class="answer-sources">
+      <h3>Fuentes en tu biblioteca</h3>
+      <div class="source-pills">
+        <% sources.each_with_index do |link, index| %>
+          <%= link_to link_path(link), class: "source-pill" do %>
+            <span class="n"><%= index + 1 %></span>
+            <span><%= link.display_title %></span>
+            <span style="margin-left:auto; color: var(--faint); font-size:10px"><%= link.domain %></span>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="mt-3 flex items-center gap-2">
+    <%= link_to ask_path, class: "btn btn-secondary btn-xs" do %><%= icon "plus", size: 12 %> Nueva pregunta<% end %>
+    <span class="text-xs text-faint" style="margin-left:auto"><%= relative_saved(query.created_at) %></span>
+  </div>
+</div>

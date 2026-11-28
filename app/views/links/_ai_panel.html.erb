@@ -1,0 +1,59 @@
+<div id="<%= dom_id(link, :ai_panel) %>" class="ai-panel">
+  <div class="ai-panel-head">
+    <span class="spark-mark"><%= icon "sparkles", size: 15 %></span>
+    <h2>Lectura de Alexandria</h2>
+    <% if link.ai_ready? %>
+      <span class="badge badge--green">IA</span>
+    <% elsif link.ai_pending? %>
+      <span class="badge badge--accent">En curso</span>
+    <% elsif link.ai_status == "failed" %>
+      <span class="badge badge--red">Error</span>
+    <% else %>
+      <span class="badge">Sin IA</span>
+    <% end %>
+  </div>
+
+  <% if link.ai_status.in?(%w[pending processing]) %>
+    <p class="text-sm text-muted mb-2">
+      <%= link.ai_status == "processing" ? "Leyendo la página y buscando conexiones…" : "En cola para analizar. Suele tardar unos segundos." %>
+    </p>
+    <div class="ai-skeleton" aria-hidden="true">
+      <div class="skeleton-line"></div>
+      <div class="skeleton-line"></div>
+      <div class="skeleton-line"></div>
+    </div>
+  <% elsif link.ai_status == "failed" %>
+    <div class="ai-summary" style="font-size:16px">
+      No he podido completar el análisis con IA.
+      <% if link.ai_error.present? %><span class="text-muted text-sm">( <%= link.ai_error.truncate(160) %> )</span><% end %>
+    </div>
+    <div class="mt-3">
+      <%= button_to reclassify_link_path(link), method: :post, class: "btn btn-secondary btn-sm" do %>
+        <%= icon "refresh", size: 14 %> Reintentar
+      <% end %>
+    </div>
+  <% else %>
+    <% if link.summary.present? %>
+      <p class="ai-summary"><%= link.summary %></p>
+    <% else %>
+      <p class="ai-summary text-muted">Todavía no hay resumen. Añade tu clave de DeepSeek para que Alexandria lea y clasifique cada enlace.</p>
+    <% end %>
+
+    <% if Array(link.key_points).any? %>
+      <ul class="ai-points">
+        <% Array(link.key_points).each do |point| %>
+          <li><%= point %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <div class="flex wrap gap-2 mt-3">
+      <% if link.difficulty.present? %><span class="badge"><%= icon "chart", size: 11 %> <%= link.difficulty.capitalize %></span><% end %>
+      <% if link.language.present? %><span class="badge"><%= link.language.upcase %></span><% end %>
+      <% if link.sentiment.present? %><span class="badge"><%= link.sentiment.capitalize %></span><% end %>
+      <% if link.ai_status == "skipped" %>
+        <%= link_to settings_path, class: "badge badge--accent" do %><%= icon "sparkles", size: 11 %> Activar IA<% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

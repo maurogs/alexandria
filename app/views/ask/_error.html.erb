@@ -1,0 +1,8 @@
+<div class="answer-card">
+  <div class="answer-head">
+    <span class="answer-avatar"><%= icon "alert", size: 15 %></span>
+    <div><strong>Algo no ha ido bien</strong><small>No se pudo consultar a DeepSeek</small></div>
+  </div>
+  <p class="answer-body" style="font-size:16px"><%= error %></p>
+  <%= link_to "Revisar ajustes de IA", settings_path, class: "btn btn-secondary btn-sm mt-3" %>
+</div>

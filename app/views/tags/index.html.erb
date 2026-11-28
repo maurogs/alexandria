@@ -1,0 +1,42 @@
+<% content_for :title, "Etiquetas" %>
+<% content_for :kicker, "Organización" %>
+<% content_for :page_heading, "Etiquetas" %>
+
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><%= @tags.size %> etiquetas</p>
+    <h1 class="page-title">Etiquetas</h1>
+    <p class="subtitle">La IA propone etiquetas al guardar cada enlace, pero tú mandas: renombra, elimina o crea nuevas desde cualquier enlace.</p>
+  </div>
+  <div class="page-head-actions">
+    <a href="<%= quick_add_path %>" class="btn btn-secondary btn-sm"><%= icon "plus", size: 15 %> Nuevo enlace</a>
+  </div>
+</div>
+
+<% if @tags.any? %>
+  <div class="tag-grid">
+    <% @tags.each do |tag| %>
+      <div class="tag-row">
+        <span class="tag-dot" style="--tag-color: <%= tag.color %>"></span>
+        <%= link_to library_path(tag: tag.slug), class: "tag-name" do %><%= tag.name %><% end %>
+        <span class="tag-slug">#<%= tag.slug %></span>
+        <span class="tag-count"><%= tag.links_count %> <%= tag.links_count == 1 ? "enlace" : "enlaces" %></span>
+        <div class="tag-actions">
+          <%= link_to library_path(tag: tag.slug), class: "icon-btn", aria: { label: "Ver enlaces con #{tag.name}" } do %><%= icon "chevron-right", size: 15 %><% end %>
+          <%= button_to tag_path(tag), method: :delete, class: "icon-btn",
+                form: { data: { turbo_confirm: "¿Eliminar la etiqueta «#{tag.name}»? Los enlaces no se borrarán." } },
+                aria: { label: "Eliminar etiqueta #{tag.name}" } do %>
+            <%= icon "trash", size: 14 %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <%= render "shared/empty_state",
+    icon_name: "tag",
+    title: "Todavía no hay etiquetas",
+    description: "Se crean automáticamente cuando la IA clasifica un enlace. También puedes escribirlas a mano en la página de cada enlace.",
+    action_label: "Guardar un enlace",
+    action_path: quick_add_path %>
+<% end %>

@@ -1,0 +1,86 @@
+<div id="<%= dom_id(link, :detail) %>" class="detail-head">
+  <div class="detail-kicker">
+    <% if link.category.present? %>
+      <%= link_to library_path(category: link.category), class: "chip chip--accent" do %>
+        <%= icon category_icon(link.category), size: 12 %><%= link.category %>
+      <% end %>
+    <% end %>
+    <span class="badge"><%= icon type_icon(link.content_type), size: 11 %> <%= link.content_type_label %></span>
+    <% if link.status == "reading" %>
+      <span class="badge badge--blue"><%= icon "book-open", size: 11 %> Leyendo</span>
+    <% elsif link.status == "archived" %>
+      <span class="badge">Archivado</span>
+    <% end %>
+    <% if link.ai_ready? %>
+      <span class="badge badge--green"><%= icon "sparkles", size: 11 %> IA lista</span>
+    <% end %>
+  </div>
+
+  <h1 class="detail-title"><%= link.display_title %></h1>
+
+  <% if link.description.present? || link.summary.present? %>
+    <p class="detail-sub clamp-3"><%= link.description.presence || link.summary %></p>
+  <% end %>
+
+  <div class="detail-meta">
+    <span>
+      <% if link.favicon_url.present? %>
+        <%= image_tag link.favicon_url, alt: "", width: 14, height: 14, loading: "lazy", referrerpolicy: "no-referrer", style: "border-radius:3px" %>
+      <% end %>
+      <%= link.domain %>
+    </span>
+    <% if link.author.present? %><span><%= icon "user", size: 12 %> <%= link.author %></span><% end %>
+    <% if link.published_at.present? %><span><%= icon "calendar", size: 12 %> <%= short_date(link.published_at) %></span><% end %>
+    <span><%= icon "clock", size: 12 %> <%= reading_time_text(link) %> de lectura</span>
+    <span><%= icon "bookmark", size: 12 %> Guardado <%= relative_saved(link.created_at) %></span>
+  </div>
+
+  <div class="detail-actions">
+    <%= link_to link.canonical_url, target: "_blank", rel: "noopener noreferrer", class: "btn btn-primary btn-sm" do %>
+      <%= icon "external-link", size: 15 %><span>Abrir enlace</span>
+    <% end %>
+
+    <% if link.status == "unread" %>
+      <%= button_to mark_read_link_path(link), method: :patch, class: "btn btn-secondary btn-sm" do %>
+        <%= icon "book-open", size: 15 %><span>Empezar a leer</span>
+      <% end %>
+    <% elsif link.status == "reading" %>
+      <%= button_to mark_unread_link_path(link), method: :patch, class: "btn btn-secondary btn-sm" do %>
+        <%= icon "check", size: 15 %><span>Marcar sin leer</span>
+      <% end %>
+    <% end %>
+
+    <%= render "links/favorite_button", link: link %>
+
+    <% if link.status == "archived" %>
+      <%= button_to unarchive_link_path(link), method: :patch, class: "btn btn-secondary btn-sm" do %>
+        <%= icon "inbox", size: 15 %><span>Restaurar</span>
+      <% end %>
+    <% else %>
+      <%= button_to archive_link_path(link), method: :patch, class: "btn btn-ghost btn-sm" do %>
+        <%= icon "archive", size: 15 %><span>Archivar</span>
+      <% end %>
+    <% end %>
+
+    <span class="spacer"></span>
+
+    <div class="card-menu" data-controller="menu">
+      <button type="button" class="icon-btn" data-action="menu#toggle" aria-label="Más acciones" aria-haspopup="menu" aria-expanded="false">
+        <%= icon "more-horizontal", size: 18 %>
+      </button>
+      <div class="popover card-popover" data-menu-target="panel" hidden>
+        <%= button_to reclassify_link_path(link), method: :post, class: "popover-item" do %>
+          <%= icon "sparkles", size: 15 %> Reanalizar con IA
+        <% end %>
+        <%= button_to refresh_metadata_link_path(link), method: :post, class: "popover-item" do %>
+          <%= icon "refresh", size: 15 %> Actualizar metadatos
+        <% end %>
+        <div class="popover-sep"></div>
+        <%= button_to link_path(link), method: :delete, class: "popover-item is-danger",
+              form: { data: { turbo_confirm: "¿Eliminar este enlace de tu biblioteca?", turbo: false } } do %>
+          <%= icon "trash", size: 15 %> Eliminar enlace
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

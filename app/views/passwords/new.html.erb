@@ -1,0 +1,29 @@
+<% content_for :title, "Recuperar contraseña" %>
+
+<div class="auth-visual">
+  <a href="<%= root_path %>" class="brand">
+    <span class="brand-mark"><%= icon "book-open", size: 22 %></span>
+    <span class="brand-word">Alexandria<small>Biblioteca privada</small></span>
+  </a>
+  <div class="auth-quote">
+    <blockquote>La memoria es una biblioteca <em>en movimiento</em>.</blockquote>
+    <cite>Alexandria</cite>
+  </div>
+</div>
+
+<div class="auth-form-side">
+  <div class="auth-form-wrap">
+    <h1>Recupera el acceso.</h1>
+    <p class="auth-sub">Te enviaremos un enlace para restablecer la contraseña.</p>
+
+    <%= form_with url: passwords_path do |form| %>
+      <div class="field">
+        <%= form.label :email_address, "Email" %>
+        <%= form.email_field :email_address, class: "input", placeholder: "tu@email.com", autocomplete: "email", required: true %>
+      </div>
+      <%= form.submit "Enviar instrucciones", class: "btn btn-primary btn-block" %>
+    <% end %>
+
+    <p class="auth-foot"><%= link_to "Volver a iniciar sesión", new_session_path %></p>
+  </div>
+</div>

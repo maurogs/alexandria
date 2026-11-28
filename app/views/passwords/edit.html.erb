@@ -1,0 +1,30 @@
+<% content_for :title, "Nueva contraseña" %>
+
+<div class="auth-visual">
+  <a href="<%= root_path %>" class="brand">
+    <span class="brand-mark"><%= icon "book-open", size: 22 %></span>
+    <span class="brand-word">Alexandria<small>Biblioteca privada</small></span>
+  </a>
+  <div class="auth-quote">
+    <blockquote>Un nuevo comienzo, con todos tus <em>libros</em> intactos.</blockquote>
+  </div>
+</div>
+
+<div class="auth-form-side">
+  <div class="auth-form-wrap">
+    <h1>Nueva contraseña.</h1>
+    <p class="auth-sub">Elige una contraseña que recuerdes. Mínimo 8 caracteres.</p>
+
+    <%= form_with url: password_path(params[:token]), method: :patch do |form| %>
+      <div class="field">
+        <%= form.label :password, "Nueva contraseña" %>
+        <%= form.password_field :password, class: "input", autocomplete: "new-password", required: true %>
+      </div>
+      <div class="field">
+        <%= form.label :password_confirmation, "Repite la contraseña" %>
+        <%= form.password_field :password_confirmation, class: "input", autocomplete: "new-password", required: true %>
+      </div>
+      <%= form.submit "Guardar contraseña", class: "btn btn-primary btn-block" %>
+    <% end %>
+  </div>
+</div>

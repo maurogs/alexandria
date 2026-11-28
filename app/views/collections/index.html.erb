@@ -1,0 +1,84 @@
+<% content_for :title, "Colecciones" %>
+<% content_for :kicker, "Explorar" %>
+<% content_for :page_heading, "Colecciones" %>
+
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><%= @total %> enlaces activos</p>
+    <h1 class="page-title">Colecciones</h1>
+    <p class="subtitle">Tu biblioteca vista por temas, formatos y lugares de origen. Una forma distinta de redescubrir lo que ya tienes.</p>
+  </div>
+</div>
+
+<% if @categories.any? %>
+  <div class="section-head">
+    <h2>Por tema</h2>
+    <span class="text-xs text-faint"><%= @categories.size %> categorías</span>
+  </div>
+  <% cat_max = [@categories.map(&:last).max.to_i, 1].max %>
+  <div class="collection-grid">
+    <% @categories.each do |category, count| %>
+      <%= link_to library_path(category: category), class: "collection-card" do %>
+        <span class="collection-icon"><%= icon category_icon(category), size: 17 %></span>
+        <h3><%= category %></h3>
+        <p class="collection-count"><%= count %> <%= count == 1 ? "enlace" : "enlaces" %></p>
+        <div class="collection-preview">
+          <% current_user.links.active.where(category: category).recent.limit(2).each do |link| %>
+            <span>· <%= link.display_title %></span>
+          <% end %>
+        </div>
+        <span class="collection-bar" style="opacity: <%= (0.2 + count.to_f / cat_max * 0.7).round(2) %>"></span>
+      <% end %>
+    <% end %>
+    <% if @without_category.positive? %>
+      <%= link_to library_path(category: nil, status: nil), class: "collection-card" do %>
+        <span class="collection-icon"><%= icon "hash", size: 17 %></span>
+        <h3>Sin clasificar</h3>
+        <p class="collection-count"><%= @without_category %> por ordenar</p>
+      <% end %>
+    <% end %>
+  </div>
+<% else %>
+  <%= render "shared/empty_state",
+    icon_name: "layers",
+    title: "Aún no hay colecciones",
+    description: "Cuando guardes y clasifiques enlaces, aparecerán agrupados aquí por tema, formato y dominio.",
+    action_label: "Guardar un enlace",
+    action_path: quick_add_path %>
+<% end %>
+
+<% if @types.any? %>
+  <div class="section-gap">
+    <div class="section-head">
+      <h2>Por formato</h2>
+    </div>
+    <div class="flex wrap gap-2">
+      <% @types.each do |type, count| %>
+        <%= link_to library_path(type: type), class: "chip" do %>
+          <%= icon type_icon(type), size: 13 %><%= Link.new(content_type: type).content_type_label %>
+          <span class="chip-count"><%= count %></span>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<% if @domains.any? %>
+  <div class="section-gap">
+    <div class="section-head">
+      <h2>Por origen</h2>
+    </div>
+    <div class="panel panel-pad">
+      <% domain_max = [@domains.map(&:last).max.to_i, 1].max %>
+      <div class="category-list">
+        <% @domains.each do |domain, count| %>
+          <a href="<%= library_path(q: domain) %>" class="category-row">
+            <span class="cat-name mono"><%= domain %></span>
+            <span class="category-bar"><i style="width: <%= (count.to_f / domain_max * 100).round %>%"></i></span>
+            <span class="cat-count"><%= count %></span>
+          </a>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

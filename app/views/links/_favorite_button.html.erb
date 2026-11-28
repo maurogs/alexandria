@@ -1,0 +1,8 @@
+<%= button_to toggle_favorite_link_path(link), method: :patch,
+      id: dom_id(link, :favorite),
+      class: "fav-btn #{'is-active' if link.favorite}",
+      form_class: "fav-form",
+      aria: { label: link.favorite ? "Quitar de favoritos" : "Añadir a favoritos" },
+      title: link.favorite ? "Quitar de favoritos" : "Añadir a favoritos" do %>
+  <%= icon "star", size: 16 %>
+<% end %>

@@ -1,0 +1,5 @@
+<p>
+  Puedes restablecer tu contraseña de Alexandria en
+  <%= link_to "esta página", edit_password_url(@user.password_reset_token) %>.
+</p>
+<p>El enlace caduca en <%= distance_of_time_in_words(0, @user.password_reset_token_expires_in) %>.</p>

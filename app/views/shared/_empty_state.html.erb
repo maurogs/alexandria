@@ -1,0 +1,8 @@
+<div class="empty-state">
+  <span class="empty-icon"><%= icon icon_name, size: 30 %></span>
+  <h3><%= title %></h3>
+  <p><%= description %></p>
+  <% if local_assigns[:action_label].present? %>
+    <%= link_to action_label, action_path, class: "btn btn-primary btn-sm mt-3" %>
+  <% end %>
+</div>
