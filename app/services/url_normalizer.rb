@@ -60,7 +60,7 @@ class UrlNormalizer
       uri = URI.parse(url.to_s)
       host = uri.host.to_s.sub(/\Awww\./, "")
       path = uri.path.to_s.sub(%r{/\z}, "")
-      [host, path].reject(&:blank?).join("").sub(%r{\A/}, "").presence || url.to_s
+      [ host, path ].reject(&:blank?).join("").sub(%r{\A/}, "").presence || url.to_s
     rescue URI::InvalidURIError
       url.to_s
     end

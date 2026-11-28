@@ -146,7 +146,7 @@ class Link < ApplicationRecord
   def reading_minutes
     reading_time.presence || begin
       words = (content.presence || description.to_s).split.length
-      words.positive? ? [(words / 220.0).ceil, 1].max : nil
+      words.positive? ? [ (words / 220.0).ceil, 1 ].max : nil
     end
   end
 

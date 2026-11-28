@@ -8,6 +8,6 @@ class CreateTags < ActiveRecord::Migration[8.1]
       t.integer :links_count, null: false, default: 0
       t.timestamps
     end
-    add_index :tags, [:user_id, :slug], unique: true
+    add_index :tags, [ :user_id, :slug ], unique: true
   end
 end

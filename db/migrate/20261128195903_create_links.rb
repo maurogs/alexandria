@@ -35,10 +35,10 @@ class CreateLinks < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :links, [:user_id, :canonical_url], unique: true
-    add_index :links, [:user_id, :status]
-    add_index :links, [:user_id, :favorite]
-    add_index :links, [:user_id, :created_at]
+    add_index :links, [ :user_id, :canonical_url ], unique: true
+    add_index :links, [ :user_id, :status ]
+    add_index :links, [ :user_id, :favorite ]
+    add_index :links, [ :user_id, :created_at ]
     add_index :links, :category
     add_index :links, :content_type
     add_index :links, :title, opclass: :gin_trgm_ops, using: :gin

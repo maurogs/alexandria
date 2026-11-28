@@ -136,7 +136,7 @@ class MetadataFetcher
       image ||= post.dig("media", "oembed", "thumbnail_url")
       image = nil if image.to_s.match?(/external-preview|self|default/i)
 
-      text = [post["title"], post["selftext"]].compact.join("\n\n")
+      text = [ post["title"], post["selftext"] ].compact.join("\n\n")
       Result.new(
         title: post["title"],
         description: post["selftext"].to_s.truncate(500).presence,
@@ -205,7 +205,7 @@ class MetadataFetcher
         content: content.truncate(MAX_CONTENT_CHARS).presence,
         content_type: content_type,
         word_count: words,
-        language: doc.at_css("html")&.[]("lang").to_s.split("-").first.presence || detect_language([title, description].join(" ")),
+        language: doc.at_css("html")&.[]("lang").to_s.split("-").first.presence || detect_language([ title, description ].join(" ")),
         metadata: { "og_type" => og_type, "section" => section, "final_url" => final_url }.compact
       )
     end
@@ -236,8 +236,8 @@ class MetadataFetcher
     def extract_json_ld(doc)
       doc.css('script[type="application/ld+json"]').each do |script|
         parsed = JSON.parse(script.text) rescue next
-        items = parsed.is_a?(Array) ? parsed : [parsed]
-        items = items.flat_map { |item| item["@graph"].is_a?(Array) ? item["@graph"] : [item] }
+        items = parsed.is_a?(Array) ? parsed : [ parsed ]
+        items = items.flat_map { |item| item["@graph"].is_a?(Array) ? item["@graph"] : [ item ] }
         item = items.find { |candidate| candidate.is_a?(Hash) && (candidate["headline"] || candidate["name"] || candidate["datePublished"]) }
         return item if item.present?
       end

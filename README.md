@@ -196,6 +196,8 @@ El proyecto incluye un `Dockerfile` y configuración de Kamal. Para producción:
 3. Arranca Puma con `SOLID_QUEUE_IN_PUMA=1`.
 4. Ejecuta `bin/rails db:prepare` en el arranque.
 
+> Nota de seguridad: esta app se ha desarrollado con Ruby 4.0.9. Brakeman señala la CVE-2026-132825 para esa versión; actualiza a Ruby 4.0.10 (o superior) en producción.
+
 ---
 
 Hecho para una sola persona: tú y tu biblioteca.

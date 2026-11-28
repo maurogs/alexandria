@@ -67,7 +67,7 @@ module Telegram
           "No he podido guardar el enlace: #{result.error}"
         elsif result.created
           link = result.link
-          "Guardado: <b>#{ERB::Util.html_escape(link.display_title)}</b>\n#{ERB::Util.html_escape(link.domain)}\nLo estoy clasificando con IA. Te avisaré por aquí cuando esté listo." 
+          "Guardado: <b>#{ERB::Util.html_escape(link.display_title)}</b>\n#{ERB::Util.html_escape(link.domain)}\nLo estoy clasificando con IA. Te avisaré por aquí cuando esté listo."
         else
           "Ese enlace ya estaba en tu biblioteca: <b>#{ERB::Util.html_escape(result.link.display_title)}</b>"
         end

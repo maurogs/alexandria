@@ -8,6 +8,6 @@ class CreateQueries < ActiveRecord::Migration[8.1]
       t.integer :tokens_used
       t.timestamps
     end
-    add_index :queries, [:user_id, :created_at]
+    add_index :queries, [ :user_id, :created_at ]
   end
 end

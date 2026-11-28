@@ -29,7 +29,7 @@ class HeuristicClassifier
 
   def initialize(link)
     @link = link
-    @text = [link.title, link.description, link.content.to_s[0, 4000], link.site_name, link.domain].compact.join(" ").downcase
+    @text = [ link.title, link.description, link.content.to_s[0, 4000], link.site_name, link.domain ].compact.join(" ").downcase
   end
 
   def call
@@ -73,11 +73,11 @@ class HeuristicClassifier
     def reading_time
       words = @link.content.to_s.split.length
       return nil if words.zero?
-      [(words / 220.0).ceil, 1].max
+      [ (words / 220.0).ceil, 1 ].max
     end
 
     def language
-      sample = [@link.title, @link.description].join(" ").downcase
+      sample = [ @link.title, @link.description ].join(" ").downcase
       spanish = sample.scan(/\b(el|la|los|las|de|que|y|en|un|una|para|con|por|del|es)\b/).size
       english = sample.scan(/\b(the|and|of|to|in|is|are|for|with)\b/).size
       spanish >= english ? "es" : "en"

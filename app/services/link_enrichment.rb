@@ -70,31 +70,31 @@ class LinkEnrichment
       return if @user.blank? || @link.id.blank?
 
       Turbo::StreamsChannel.broadcast_replace_to(
-        [@user, :links],
+        [ @user, :links ],
         target: ActionView::RecordIdentifier.dom_id(@link),
         partial: "links/card",
         locals: { link: @link }
       )
       Turbo::StreamsChannel.broadcast_replace_to(
-        [@user, :links],
+        [ @user, :links ],
         target: ActionView::RecordIdentifier.dom_id(@link, :ai_panel),
         partial: "links/ai_panel",
         locals: { link: @link }
       )
       Turbo::StreamsChannel.broadcast_replace_to(
-        [@user, :links],
+        [ @user, :links ],
         target: ActionView::RecordIdentifier.dom_id(@link, :detail),
         partial: "links/detail_header",
         locals: { link: @link }
       )
       Turbo::StreamsChannel.broadcast_replace_to(
-        [@user, :links],
+        [ @user, :links ],
         target: ActionView::RecordIdentifier.dom_id(@link, :media),
         partial: "links/detail_media",
         locals: { link: @link }
       )
       Turbo::StreamsChannel.broadcast_replace_to(
-        [@user, :links],
+        [ @user, :links ],
         target: ActionView::RecordIdentifier.dom_id(@link, :meta),
         partial: "links/detail_meta",
         locals: { link: @link }
