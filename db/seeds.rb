@@ -233,4 +233,5 @@ if ENV["DEMO"] == "true"
   end
 
   puts "Demo lista: #{user.links.count} enlaces, #{user.tags.count} etiquetas."
+  puts "Entra con: #{user.email_address} / #{ENV.fetch("DEMO_PASSWORD", "alexandria123")}"
 end
