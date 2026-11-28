@@ -1,0 +1,50 @@
+class TelegramPollJob < ApplicationJob
+  queue_as :default
+
+  limits_concurrency to: 1, key: "telegram_poll", duration: 2.minutes
+
+  def perform
+    User.where.not(telegram_bot_token: [ nil, "" ]).find_each do |user|
+      poll_for(user)
+    rescue TelegramClient::Error => e
+      Rails.logger.warn("Telegram poll failed for user ##{user.id}: #{e.message}")
+    end
+  end
+
+  private
+    def poll_for(user)
+      client = TelegramClient.new(user.telegram_bot_token)
+      return unless client.configured?
+
+      updates = client.get_updates(offset: user.telegram_offset.to_i + 1, timeout: 0)
+      return if updates.blank?
+
+      updates.each do |update|
+        message = update["message"]
+        update_offset(user, update["update_id"])
+        next if message.blank?
+
+        chat_id = message.dig("chat", "id").to_s
+        text = message["text"].to_s
+        next if text.blank?
+
+        if user.telegram_chat_id.blank?
+          if text.start_with?("/start")
+            user.update_columns(telegram_chat_id: chat_id)
+            client.send_message(chat_id, Telegram::MessageHandler.call(user, text, chat_id: chat_id))
+          end
+          next
+        end
+
+        next unless chat_id == user.telegram_chat_id
+
+        reply = Telegram::MessageHandler.call(user, text, chat_id: chat_id)
+        client.send_message(chat_id, reply) if reply.present?
+      end
+    end
+
+    def update_offset(user, update_id)
+      return if update_id.blank?
+      user.update_columns(telegram_offset: [ user.telegram_offset.to_i, update_id.to_i ].max)
+    end
+end

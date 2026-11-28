@@ -1,0 +1,44 @@
+class User < ApplicationRecord
+  has_secure_password
+  has_many :sessions, dependent: :destroy
+  has_many :links, dependent: :destroy
+  has_many :tags, dependent: :destroy
+  has_many :queries, dependent: :destroy
+
+  normalizes :email_address, with: ->(e) { e.strip.downcase }
+  normalizes :name, with: ->(name) { name.to_s.strip.presence }
+
+  validates :email_address, presence: true, uniqueness: true
+  validates :password, length: { minimum: 8 }, allow_nil: true
+
+  before_create :generate_api_token
+
+  def deepseek_configured?
+    api_key.present?
+  end
+
+  def api_key
+    deepseek_api_key.presence || ENV["DEEPSEEK_API_KEY"].presence
+  end
+
+  def telegram_configured?
+    telegram_bot_token.present? && telegram_chat_id.present?
+  end
+
+  def first_name
+    name.to_s.split.first.presence || email_address.to_s.split("@").first.to_s.titleize
+  end
+
+  def display_name
+    name.presence || first_name
+  end
+
+  def regenerate_api_token!
+    update!(api_token: SecureRandom.urlsafe_base64(24))
+  end
+
+  private
+    def generate_api_token
+      self.api_token ||= SecureRandom.urlsafe_base64(24)
+    end
+end

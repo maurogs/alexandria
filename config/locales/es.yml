@@ -1,0 +1,56 @@
+es:
+  activerecord:
+    models:
+      link: Enlace
+      tag: Etiqueta
+      user: Usuario
+    attributes:
+      link:
+        url: URL
+        title: Título
+        category: Categoría
+        summary: Resumen
+      user:
+        email_address: Email
+        password: Contraseña
+        name: Nombre
+  date:
+    formats:
+      default: "%d/%m/%Y"
+      long: "%-d de %B de %Y"
+      short: "%-d %b"
+    month_names:
+      - ~
+      - enero
+      - febrero
+      - marzo
+      - abril
+      - mayo
+      - junio
+      - julio
+      - agosto
+      - septiembre
+      - octubre
+      - noviembre
+      - diciembre
+    abbr_month_names:
+      - ~
+      - ene
+      - feb
+      - mar
+      - abr
+      - may
+      - jun
+      - jul
+      - ago
+      - sep
+      - oct
+      - nov
+      - dic
+  time:
+    formats:
+      default: "%d/%m/%Y %H:%M"
+      long: "%-d de %B de %Y, %H:%M"
+      short: "%-d %b, %H:%M"
+  errors:
+    format: "%{attribute} %{message}"
