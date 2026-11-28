@@ -279,7 +279,9 @@ class MetadataFetcher
     def absolute_url(value, base_uri)
       return nil if value.blank?
       return nil if value.start_with?("data:")
-      URI.join(base_uri.to_s, value.to_s).to_s
+      uri = URI.join(base_uri.to_s, value.to_s)
+      return nil unless uri.is_a?(URI::HTTP)
+      uri.to_s
     rescue URI::InvalidURIError, ArgumentError
       nil
     end

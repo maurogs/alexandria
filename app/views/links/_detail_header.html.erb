@@ -77,7 +77,8 @@
         <% end %>
         <div class="popover-sep"></div>
         <%= button_to link_path(link), method: :delete, class: "popover-item is-danger",
-              form: { data: { turbo_confirm: "¿Eliminar este enlace de tu biblioteca?", turbo: false } } do %>
+              form: { data: { turbo: false, controller: "confirm", action: "submit->confirm#submit",
+                              confirm_message: "¿Eliminar este enlace de tu biblioteca? Esta acción no se puede deshacer." } } do %>
           <%= icon "trash", size: 15 %> Eliminar enlace
         <% end %>
       </div>

@@ -64,7 +64,7 @@
                   data-controller="share" data-share-title-value="<%= @link.display_title %>" data-share-url-value="<%= @link.canonical_url %>" data-action="share#share">
             <%= icon "send", size: 13 %> Compartir
           </button>
-          <%= link_to export_bookmarks_path, class: "btn btn-ghost btn-xs" do %><%= icon "download", size: 13 %> Exportar<% end %>
+          <%= link_to export_bookmarks_path, class: "btn btn-ghost btn-xs", data: { turbo: false } do %><%= icon "download", size: 13 %> Exportar<% end %>
         </div>
       </div>
 
