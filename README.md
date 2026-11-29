@@ -262,6 +262,18 @@ Notas:
 - La PWA y el menú «Compartir con Alexandria» requieren HTTPS; Coolify lo gestiona con Traefik.
 - Para pasar tus enlaces locales a producción, sube el archivo de marcadores desde **Importar** o restaura un dump de PostgreSQL si quieres conservar notas y estados exactos.
 
+### Dominio en Cloudflare
+
+**Si el servidor tiene IP pública y los puertos 80/443 abiertos:**
+
+1. En Cloudflare DNS crea un registro `A` para `alexandria` apuntando a la IP del servidor, con el proxy **desactivado** (nube gris) durante la primera emisión del certificado.
+2. Despliega en Coolify con `APP_HOST=alexandria.tudominio.com` y deja que Traefik emita el certificado Let's Encrypt.
+3. Cuando HTTPS funcione contra el origen, puedes activar el proxy de Cloudflare (nube naranja) y poner SSL/TLS en **Full (strict)**, «Always Use HTTPS» y TLS mínimo 1.2. WebSockets ya están soportados para Action Cable.
+
+**Si Coolify está en una red local sin IP pública**, usa un **Cloudflare Tunnel** en lugar de abrir puertos: publica `alexandria.tudominio.com` hacia `http://localhost:80` del host de Coolify. En ese caso no hace falta Let's Encrypt en el origen para el tráfico externo, aunque Coolify puede seguir gestionando el dominio y el host interno.
+
+No uses el modo SSL **Flexible**: puede provocar bucles de redirección con Rails.
+
 
 ---
 
