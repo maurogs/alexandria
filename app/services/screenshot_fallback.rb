@@ -2,7 +2,7 @@
 # This keeps non-Reddit cards from falling back to a plain letter. Reddit gets
 # its own branded cover because screenshotting Reddit usually hits a login wall.
 class ScreenshotFallback
-  BASE_URL = "https://image.thum.io/get/width/1200/crop/675/noanimate/".freeze
+  BASE_URL = "https://image.thum.io/get/width/800/crop/675/allowJPG/noanimate/".freeze
 
   def self.url_for(link)
     return nil if link.image_url.present? || link.reddit?

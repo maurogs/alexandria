@@ -5,6 +5,8 @@ class ScreenshotFallbackTest < ActiveSupport::TestCase
     link = Link.new(url: "https://openuncensored.com/rankings", canonical_url: "https://openuncensored.com/rankings")
     url = ScreenshotFallback.url_for(link)
     assert_match(%r{\Ahttps://image.thum.io/}, url)
+    assert_includes url, "width/800"
+    assert_includes url, "allowJPG"
     assert_includes url, "openuncensored.com/rankings"
   end
 
