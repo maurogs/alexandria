@@ -142,7 +142,11 @@ En **Importar** (`/imports`) puedes traer enlaces de tres formas:
 2. **Subir un archivo** `.txt`, `.html`, `.json` o `.csv` de hasta 5 MB.
 3. **Conectar el canal por API**: necesitas el **Bot User OAuth Token** (`xoxb-…`, no el App-Level Token `xapp-…`) con `channels:history` (y `groups:history` para canales privados), invitar el bot al canal y pegar el enlace o ID (`C0123ABC`). El token no se guarda.
 
-Alexandria extrae las URLs, ignora enlaces internos de Slack e imágenes sueltas, deduplica contra la biblioteca, añade una etiqueta y encola cada enlace para clasificarlo con IA. También puedes importar por consola:
+Alexandria extrae las URLs, ignora enlaces internos de Slack e imágenes sueltas, deduplica contra la biblioteca, añade una etiqueta y encola cada enlace para clasificarlo con IA.
+
+> Los bots no pueden leer DMs entre personas. Si la conversación es un DM (incluido tu “DM contigo mismo”), necesitas un **User Token** (`xoxp-…`) con `im:history` como mínimo, además del ID del DM (`D…`). También puedes pegar el export o el JSON del MCP sin token.
+
+También puedes importar por consola:
 
 ```bash
 bin/rails "links:import[ruta/al/export.json,mauro@example.com,slack]"

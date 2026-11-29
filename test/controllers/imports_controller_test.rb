@@ -35,6 +35,17 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/No he encontrado/, response.body)
   end
 
+  test "explains that a bot token cannot read a DM" do
+    post imports_path, params: {
+      slack_token: "xoxb-test",
+      slack_channel: "https://foo.slack.com/archives/D0123ABC",
+      tags: "slack"
+    }
+    assert_response :unprocessable_entity
+    assert_match(/DM/, response.body)
+    assert_match(/xoxp-/, response.body)
+  end
+
   test "requires authentication" do
     sign_out
     get new_import_path

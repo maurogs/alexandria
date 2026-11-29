@@ -33,7 +33,13 @@ class ImportsController < ApplicationController
     slack_result = nil
     if token.present? || channel.present?
       if token.to_s.start_with?("xapp-")
-        flash.now[:alert] = "Ese es un App-Level Token (xapp-). Para importar necesitas el Bot User OAuth Token, que empieza por xoxb-."
+        flash.now[:alert] = "Ese es un App-Level Token (xapp-). Para importar necesitas el Bot User OAuth Token (xoxb-) o un User Token (xoxp-)."
+        render :new, status: :unprocessable_entity
+        return
+      end
+
+      if token.to_s.start_with?("xoxb-") && channel.to_s.match?(/\bD[A-Z0-9]{6,}\b/i)
+        flash.now[:alert] = "Ese canal es un DM: un bot no puede leer conversaciones privadas entre personas. Para un DM necesitas un User OAuth Token (xoxp-) con el permiso im:history, o pegar el export/JSON del MCP."
         render :new, status: :unprocessable_entity
         return
       end

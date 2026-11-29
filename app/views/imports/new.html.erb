@@ -69,7 +69,7 @@
               <label for="slack_token">Token del bot de Slack</label>
               <input type="password" name="slack_token" id="slack_token" class="input" autocomplete="off"
                      placeholder="<%= ENV["SLACK_BOT_TOKEN"].present? ? "Configurado en el servidor" : "xoxb-…" %>">
-              <p class="hint">Usa el <strong>Bot User OAuth Token</strong> (<code class="mono">xoxb-…</code>). El App-Level Token (<code class="mono">xapp-…</code>) es solo para Socket Mode y no sirve aquí. Se envía solo a Slack y no se almacena.</p>
+              <p class="hint">Para canales usa el <strong>Bot User OAuth Token</strong> (<code class="mono">xoxb-…</code>). Para un DM necesitas un <strong>User OAuth Token</strong> (<code class="mono">xoxp-…</code>) con <code class="mono">im:history</code>; un bot no puede leer DMs. El App-Level Token (<code class="mono">xapp-…</code>) no sirve aquí. El token se envía solo a Slack y no se almacena.</p>
             </div>
             <div class="field">
               <label for="slack_channel">Canal o enlace del canal</label>
