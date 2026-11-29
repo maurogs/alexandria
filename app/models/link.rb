@@ -150,7 +150,7 @@ class Link < ApplicationRecord
     return image_url if image_url.present?
     return "https://i.ytimg.com/vi/#{youtube_id}/hqdefault.jpg" if youtube? && youtube_id.present?
 
-    nil
+    ScreenshotFallback.url_for(self)
   end
 
   def display_title
