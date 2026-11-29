@@ -25,6 +25,14 @@ class LinkImporterTest < ActiveSupport::TestCase
     assert_equal %w[lectura slack], existing.reload.tags.order(:name).pluck(:name)
   end
 
+  test "imports bookmark titles and per-link tags" do
+    content = '<a href="https://example.com/bookmark" tags="rails, lectura">Un buen título</a>'
+    result = LinkImporter.call(@user, content: content, tags: [ "bookmarks" ])
+    link = result.created.first
+    assert_equal "Un buen título", link.title
+    assert_equal %w[bookmarks lectura rails], link.tags.order(:name).pluck(:name)
+  end
+
   test "ignores non-importable content" do
     result = LinkImporter.call(@user, content: "nada que importar")
     assert_equal 0, result.found

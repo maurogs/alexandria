@@ -23,13 +23,19 @@ class LinkImporter
     failed = 0
 
     extracted.urls.each do |url|
-      result = LinkCapture.call(@user, url: url, tags: @tags)
+      titles = extracted.titles || {}
+      per_link_tags = (extracted.tags || {}).fetch(url, [])
+      tags = (@tags + per_link_tags).uniq
+      result = LinkCapture.call(@user, url: url, title: titles[url], tags: tags)
       if result.success?
         if result.created
           created << result.link
         else
           duplicates += 1
-          result.link.add_tags!(@tags) if @tags.any?
+          result.link.add_tags!(tags) if tags.any?
+          if result.link.title.blank? && titles[url].present?
+            result.link.update!(title: titles[url])
+          end
         end
       else
         failed += 1

@@ -10,7 +10,7 @@ class UrlExtractor
   SLACK_HOSTS = %w[slack.com slack-edge.com slack-imgs.com slack-redir.net].freeze
   IMAGE_EXTENSIONS = %w[png jpg jpeg gif webp svg ico bmp avif].freeze
 
-  Result = Struct.new(:urls, :truncated, keyword_init: true)
+  Result = Struct.new(:urls, :titles, :tags, :truncated, keyword_init: true)
 
   def self.call(content)
     new(content).call
@@ -21,15 +21,31 @@ class UrlExtractor
   end
 
   def call
+    @titles = {}
+    @tags = {}
     raw = []
-    raw.concat(extract_from_html(@content)) if html?
+    if html?
+      entries = html_entries(@content)
+      raw.concat(entries.map(&:first))
+      entries.each do |href, title, tags|
+        normalized = normalize(href)
+        next if normalized.blank?
+        @titles[normalized] ||= title if title.present?
+        @tags[normalized] = (@tags[normalized] || []).concat(tags).uniq if tags.any?
+      end
+    end
     raw.concat(extract_from_json(@content)) if json?
     raw.concat(extract_from_text(@content))
     raw.concat(extract_bare_www(@content))
 
     urls = raw.filter_map { |url| normalize(url) }.uniq
     truncated = urls.length > MAX_URLS
-    Result.new(urls: urls.first(MAX_URLS), truncated: truncated)
+    Result.new(
+      urls: urls.first(MAX_URLS),
+      titles: @titles.slice(*urls),
+      tags: @tags.slice(*urls),
+      truncated: truncated
+    )
   end
 
   private
@@ -42,9 +58,15 @@ class UrlExtractor
       stripped.start_with?("{", "[")
     end
 
-    def extract_from_html(content)
+    def html_entries(content)
       doc = Nokogiri::HTML(content)
-      doc.css("a[href]").map { |node| node["href"] }.compact.select { |href| href.match?(%r{\Ahttps?://}i) }
+      doc.css("a[href]").filter_map do |node|
+        href = node["href"].to_s.strip
+        next unless href.match?(%r{\Ahttps?://}i)
+
+        tags = node["tags"].to_s.split(",").filter_map { |tag| tag.strip.presence }
+        [ href, node.text.to_s.squish.presence, tags ]
+      end
     rescue StandardError
       []
     end

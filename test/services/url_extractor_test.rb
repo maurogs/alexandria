@@ -33,6 +33,14 @@ class UrlExtractorTest < ActiveSupport::TestCase
     assert_equal [ "https://www.example.com/nota" ], UrlExtractor.call("www.example.com/nota").urls
   end
 
+  test "extracts bookmark titles and tags" do
+    html = '<a href="https://example.com/uno" tags="rails, ruby">Rails uno</a>'
+    result = UrlExtractor.call(html)
+    assert_equal [ "https://example.com/uno" ], result.urls
+    assert_equal "Rails uno", result.titles["https://example.com/uno"]
+    assert_equal [ "rails", "ruby" ], result.tags["https://example.com/uno"]
+  end
+
   test "does not invent urls from empty content" do
     assert_empty UrlExtractor.call("solo texto sin enlaces").urls
   end
