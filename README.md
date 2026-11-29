@@ -89,7 +89,7 @@ El modelo por defecto es `deepseek-chat` (rápido y barato). También puedes ele
 
 Cada enlace pasa por:
 
-1. **MetadataFetcher** — descarga la página (con protección contra IPs privadas), extrae OpenGraph, autor, fecha, imagen y texto legible. YouTube usa oEmbed + página; Reddit usa su endpoint `.json`.
+1. **MetadataFetcher** — descarga la página (con protección contra IPs privadas), extrae OpenGraph, autor, fecha, imagen y texto legible. YouTube usa oEmbed + página; Reddit se enriquece con el archivo público Arctic Shift, porque Reddit bloquea las peticiones anónimas. Así recuperamos título, texto, autor, puntuación e imagen de preview.
 2. **HeuristicClassifier** — detecta tipo, categoría, idioma y tiempo de lectura, y propone etiquetas locales.
 3. **Ai::Classifier** — pide a DeepSeek un JSON estructurado y lo valida antes de aplicarlo. Si algo falla, el enlace queda marcado y puedes reintentar desde la ficha.
 

@@ -126,33 +126,19 @@ class MetadataFetcher
     end
 
     def fetch_reddit
-      json_uri = URI("#{@url.sub(%r{/\z}, "")}.json?raw_json=1")
-      body = get(json_uri).body
-      data = JSON.parse(body)
-      post = data.dig("0", "data", "children", 0, "data") || data.dig("data", "children", 0, "data")
-      raise FetchError, "No se pudo leer el post" if post.blank?
+      id = RedditArchive.post_id(@url)
+      raise FetchError, "No se pudo identificar el post de Reddit" if id.blank?
 
-      image = post["preview"]&.dig("images", 0, "source", "url")&.gsub("&amp;", "&")
-      image ||= post.dig("media", "oembed", "thumbnail_url")
-      image = nil if image.to_s.match?(/external-preview|self|default/i)
+      data = RedditArchive.fetch(id)
+      raise FetchError, "Reddit no devolvió datos para este post" if data.blank?
 
-      text = [ post["title"], post["selftext"] ].compact.join("\n\n")
-      Result.new(
-        title: post["title"],
-        description: post["selftext"].to_s.truncate(500).presence,
-        image_url: image,
-        favicon_url: "https://www.reddit.com/favicon.ico",
-        site_name: "Reddit",
-        author: post["author"].present? ? "u/#{post['author']}" : nil,
-        published_at: post["created_utc"] ? Time.zone.at(post["created_utc"]).iso8601 : nil,
-        content: post["selftext"].to_s.presence,
-        content_type: "post",
-        word_count: text.split.length,
-        language: detect_language(text),
-        metadata: { "subreddit" => post["subreddit_name_prefixed"], "score" => post["score"], "comments" => post["num_comments"] }
-      )
-    rescue JSON::ParserError
-      raise FetchError, "Reddit devolvió una respuesta inesperada"
+      result = RedditArchive.result_from_post(data)
+      raise FetchError, "Reddit no devolvió datos para este post" if result.nil?
+
+      result.language = detect_language([ result.title, result.description ].join(" "))
+      result
+    rescue RedditArchive::Error => e
+      raise FetchError, e.message
     end
 
     def parse_html(html, response, final_url)
