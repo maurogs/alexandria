@@ -2269,3 +2269,18 @@ button.popover-item { font: inherit; cursor: pointer; }
   .import-aside { flex-direction: column; }
   .import-submit .hint { margin-left: 0; flex-basis: 100%; }
 }
+
+.file-status {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  color: var(--faint);
+}
+.file-drop.has-file {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--green) 45%, var(--border));
+  background: color-mix(in srgb, var(--green-soft) 65%, transparent);
+}
+.file-drop.has-file > svg { color: var(--green); }
+.file-drop.has-file strong { color: var(--green); }
+.file-drop.has-file .file-status { color: var(--green); font-weight: 500; }

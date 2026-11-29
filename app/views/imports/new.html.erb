@@ -12,7 +12,7 @@
 
 <div class="import-layout">
   <div class="import-main">
-    <%= form_with url: imports_path, method: :post, multipart: true, class: "import-card" do %>
+    <%= form_with url: imports_path, method: :post, multipart: true, class: "import-card", data: { turbo: false } do %>
       <div class="import-block">
         <p class="eyebrow">Origen del contenido</p>
         <div class="field mt-2">
@@ -22,13 +22,15 @@
           <p class="hint">Acepta texto plano, HTML, JSON o el resultado del MCP de Slack. También enlaces en formato mrkdwn de Slack: <code class="mono">&lt;https://…|texto&gt;</code>.</p>
         </div>
 
-        <div class="file-drop">
+        <div class="file-drop" data-controller="file-input">
           <%= icon "upload", size: 18 %>
           <div>
             <strong>O sube un archivo</strong>
             <small>.txt, .html, .json o .csv · máximo 5 MB</small>
+            <span class="file-status" data-file-input-target="status" aria-live="polite">Ningún archivo seleccionado</span>
           </div>
-          <%= file_field_tag :file, accept: ".txt,.html,.htm,.json,.csv,text/plain,text/html,application/json", class: "file-input", id: "import_file" %>
+          <%= file_field_tag :file, accept: ".txt,.html,.htm,.json,.csv,text/plain,text/html,application/json", class: "file-input", id: "import_file",
+                data: { "file-input-target" => "input", action: "change->file-input#update" } %>
         </div>
       </div>
 

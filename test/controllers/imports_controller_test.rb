@@ -29,6 +29,17 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert @user.tags.exists?(slug: "slack")
   end
 
+  test "imports links from an uploaded bookmarks file" do
+    file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/bookmarks.html"), "text/html")
+
+    assert_difference -> { @user.links.count }, 2 do
+      post imports_path, params: { file: file, tags: "importado" }
+    end
+
+    assert_redirected_to library_path(tag: "importado")
+    assert_equal "Uno", @user.links.find_by(canonical_url: "https://example.com/uno").title
+  end
+
   test "explains when there is nothing to import" do
     post imports_path, params: { text: "sin enlaces", tags: "slack" }
     assert_response :unprocessable_entity
