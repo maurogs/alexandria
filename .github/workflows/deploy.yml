@@ -27,6 +27,7 @@ jobs:
         env:
           COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          COOLIFY_PUBLIC_URL: ${{ vars.COOLIFY_PUBLIC_URL }}
         run: |
           set -euo pipefail
 
@@ -35,12 +36,18 @@ jobs:
             exit 0
           fi
 
-          args=(--fail --silent --show-error --request POST "${COOLIFY_WEBHOOK}")
+          webhook="${COOLIFY_WEBHOOK}"
+          if [ -n "${COOLIFY_PUBLIC_URL:-}" ]; then
+            path=$(printf '%s' "${webhook}" | sed -E 's#^https?://[^/]+##')
+            webhook="${COOLIFY_PUBLIC_URL%/}${path}"
+          fi
+
+          args=(--fail --silent --show-error --request POST "${webhook}")
           if [ -n "${COOLIFY_TOKEN:-}" ]; then
             args+=(--header "Authorization: Bearer ${COOLIFY_TOKEN}")
           fi
 
-          echo "Solicitando despliegue a Coolify…"
+          echo "Solicitando despliegue a Coolify en ${COOLIFY_PUBLIC_URL:-el webhook configurado}…"
           curl "${args[@]}"
           echo
           echo "Despliegue solicitado. Sigue el progreso en Coolify."
