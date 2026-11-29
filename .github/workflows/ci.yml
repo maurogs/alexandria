@@ -139,12 +139,26 @@ jobs:
             webhook="${COOLIFY_PUBLIC_URL%/}${path}"
           fi
 
-          args=(--fail --silent --show-error --request POST "${webhook}")
-          if [ -n "${COOLIFY_TOKEN:-}" ]; then
-            args+=(--header "Authorization: Bearer ${COOLIFY_TOKEN}")
+          response_file=$(mktemp)
+          common=(--silent --show-error --request POST "${webhook}" --output "${response_file}" --write-out "%{http_code}")
+          echo "Solicitando despliegue a Coolify en ${COOLIFY_PUBLIC_URL:-el webhook configurado}…"
+          status=$(curl "${common[@]}" || true)
+
+          # Algunas instalaciones ya llevan el token dentro del webhook y otras
+          # necesitan la cabecera Bearer. Probamos primero la URL y, si Coolify
+          # responde 401/403, reintentamos con el token.
+          if [[ "${status}" == "401" || "${status}" == "403" ]] && [ -n "${COOLIFY_TOKEN:-}" ]; then
+            echo "El webhook pidió autorización; reintentando con COOLIFY_TOKEN…"
+            status=$(curl "${common[@]}" --header "Authorization: Bearer ${COOLIFY_TOKEN}" || true)
           fi
 
-          echo "Solicitando despliegue a Coolify en ${COOLIFY_PUBLIC_URL:-el webhook configurado}…"
-          curl "${args[@]}"
+          cat "${response_file}"
+          rm -f "${response_file}"
+
+          if [[ "${status}" != 2* ]]; then
+            echo "::error::Coolify respondió ${status}. Revisa COOLIFY_WEBHOOK y COOLIFY_TOKEN."
+            exit 1
+          fi
+
           echo
           echo "Despliegue solicitado. Sigue el progreso en Coolify."
