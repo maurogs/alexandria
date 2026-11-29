@@ -301,7 +301,7 @@ COOLIFY_WEBHOOK=<deploy-webhook-url>
 COOLIFY_TOKEN=<api-token-de-coolify>
 ```
 
-4. El workflow `.github/workflows/deploy.yml` hará:
+4. El job `deploy` de `.github/workflows/ci.yml` hará:
 
 ```bash
 curl --request POST "$COOLIFY_WEBHOOK"
