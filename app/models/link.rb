@@ -147,7 +147,10 @@ class Link < ApplicationRecord
   end
 
   def thumbnail_url
-    return image_url if image_url.present?
+    if image_url.present?
+      return ScreenshotFallback.cover_url(canonical_url) if image_url.include?("image.thum.io")
+      return image_url
+    end
     return "https://i.ytimg.com/vi/#{youtube_id}/hqdefault.jpg" if youtube? && youtube_id.present?
 
     ScreenshotFallback.url_for(self)

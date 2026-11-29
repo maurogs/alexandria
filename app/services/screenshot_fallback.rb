@@ -8,6 +8,10 @@ class ScreenshotFallback
     return nil if link.image_url.present? || link.reddit?
     return nil if link.canonical_url.blank?
 
-    "#{BASE_URL}#{link.canonical_url}"
+    cover_url(link.canonical_url)
+  end
+
+  def self.cover_url(canonical_url)
+    "#{BASE_URL}#{canonical_url}"
   end
 end

@@ -286,33 +286,11 @@ No uses el modo SSL **Flexible**: puede provocar bucles de redirección con Rail
 
 ### CI/CD con Coolify
 
-El CI principal usa runners de GitHub para tests, lint, seguridad y build de Docker. El despliegue se lanza desde GitHub Actions al terminar el CI en `main`.
+El CI de GitHub ejecuta RuboCop, Brakeman, bundler-audit, importmap audit, tests y build de la imagen Docker. El despliegue lo gestiona el **auto-deploy de Coolify** al recibir el push en `main`.
 
-1. En Coolify, abre la aplicación → **Webhooks** → copia el **Deploy Webhook URL**.
-2. En GitHub, ve a **Settings → Secrets and variables → Actions** y crea el repository secret:
+Para que funcione, la aplicación debe estar conectada por **GitHub App** o por un **webhook manual** de GitHub, y `Advanced → Build & Deploy → Auto deploy` debe estar en **Deploy on push (webhooks)**. Coolify recibe el evento y despliega el commit.
 
-```text
-COOLIFY_WEBHOOK=<deploy-webhook-url>
-```
-
-3. Si el webhook requiere token de API de Coolify, crea también:
-
-```text
-COOLIFY_TOKEN=<api-token-de-coolify>
-```
-
-4. El job `deploy` de `.github/workflows/ci.yml` hará:
-
-```bash
-curl --request POST "$COOLIFY_WEBHOOK"
-```
-
-El webhook ya identifica la aplicación; no hace falta poner el UUID en el workflow.
-
-Si tu Coolify solo es accesible desde la red local, crea el repository variable `COOLIFY_DEPLOY_RUNNER` con el valor `self-hosted` y registra un runner en el repositorio. En ese caso, el runner solo ejecuta `curl` contra Coolify; no descarga ni ejecuta el código de la app.
-
-Desactiva el auto-deploy nativo de Coolify si usas este workflow, para no lanzar dos despliegues por push.
-
+El workflow de CI no llama a Coolify, así que no hay doble despliegue. Si se quiere que el deploy dependa de que pasen los tests, habría que volver a usar el Deploy Webhook desde Actions y poner el auto-deploy en **Manual deployments only**.
 
 ---
 
