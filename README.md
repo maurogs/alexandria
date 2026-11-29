@@ -1,5 +1,7 @@
 # Alexandria
 
+[![CI](https://github.com/maurogs/alexandria/actions/workflows/ci.yml/badge.svg)](https://github.com/maurogs/alexandria/actions/workflows/ci.yml)
+
 Tu biblioteca personal de enlaces. Guarda artículos, vídeos, posts de Reddit, papers o repositorios, y deja que DeepSeek los lea, resuma, etiquete y clasifique por ti.
 
 Alexandria está pensada para una sola persona y para funcionar en local o en tu propio servidor. Sin cuentas de terceros, sin muros de pago y sin depender de un servicio de marcadores.
