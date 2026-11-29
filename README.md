@@ -231,7 +231,7 @@ El repositorio se sube a GitHub y GitHub Actions ejecuta RuboCop, Brakeman, bund
    - **Branch:** `main`
    - **Port:** `80`
    - **Health check:** `GET /up`
-4. Añade estas variables de entorno:
+4. Añade estas variables de entorno. Marca los secretos como **Runtime only** (no como build variables):
 
 ```env
 RAILS_ENV=production
