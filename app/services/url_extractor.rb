@@ -91,6 +91,9 @@ class UrlExtractor
       host = uri.host.downcase.sub(/\Awww\./, "")
       return nil if SLACK_HOSTS.any? { |slack_host| host == slack_host || host.end_with?(".#{slack_host}") }
       return nil if host == "localhost" || host.match?(/\A\d+\.\d+\.\d+\.\d+\z/)
+      return nil if host.match?(/(?:\A|\.)(?:local|internal)\z/) ||
+                    host.include?("127.0.0.1") ||
+                    host.end_with?(".sslip.io", ".nip.io", ".myunraid.net")
 
       if host == "slack-redir.net"
         target = URI.decode_www_form(uri.query.to_s).to_h["url"]
