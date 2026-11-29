@@ -1,6 +1,10 @@
 class ImportsController < ApplicationController
   MAX_FILE_SIZE = 5.megabytes
 
+  def index
+    redirect_to new_import_path
+  end
+
   def new
     @text = params[:text].to_s
     @tags = params[:tags].presence || "importado"

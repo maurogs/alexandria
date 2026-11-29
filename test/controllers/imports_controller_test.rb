@@ -6,6 +6,11 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as(@user)
   end
 
+  test "redirects /imports to the import form" do
+    get imports_path
+    assert_redirected_to new_import_path
+  end
+
   test "new renders the import page" do
     get new_import_path
     assert_response :success

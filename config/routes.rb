@@ -35,7 +35,7 @@ Rails.application.routes.draw do
   get "collections", to: "collections#index", as: :collections
 
   # Bulk import
-  resources :imports, only: [ :new, :create ]
+  resources :imports, only: [ :index, :new, :create ]
 
   # Ask your library
   get  "ask", to: "ask#index", as: :ask
