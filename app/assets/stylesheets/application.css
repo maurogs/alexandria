@@ -2287,9 +2287,11 @@ button.popover-item { font: inherit; cursor: pointer; }
 
 /* Reddit fallback cover for text-only posts */
 .reddit-cover {
+  display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
-  padding: clamp(20px, 4vw, 34px);
+  justify-content: flex-end;
+  padding: 46px clamp(20px, 4vw, 34px) 20px;
   color: #f8ece2;
   background:
     radial-gradient(120% 110% at 100% 0%, rgba(255, 69, 0, 0.42), transparent 58%),
