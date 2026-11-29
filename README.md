@@ -270,7 +270,16 @@ Notas:
 2. Despliega en Coolify con `APP_HOST=alexandria.tudominio.com` y deja que Traefik emita el certificado Let's Encrypt.
 3. Cuando HTTPS funcione contra el origen, puedes activar el proxy de Cloudflare (nube naranja) y poner SSL/TLS en **Full (strict)**, «Always Use HTTPS» y TLS mínimo 1.2. WebSockets ya están soportados para Action Cable.
 
-**Si Coolify está en una red local sin IP pública**, usa un **Cloudflare Tunnel** en lugar de abrir puertos: publica `alexandria.tudominio.com` hacia `http://localhost:80` del host de Coolify. En ese caso no hace falta Let's Encrypt en el origen para el tráfico externo, aunque Coolify puede seguir gestionando el dominio y el host interno.
+**Si Coolify está en una red local sin IP pública**, usa un **Cloudflare Tunnel** en lugar de abrir puertos. Con un contenedor `cloudflared` en el mismo Proxmox:
+
+1. En Cloudflare Zero Trust → Networks → Tunnels → tu túnel → **Public Hostname**, añade `alexandria.tudominio.com`.
+2. Como servicio usa `HTTP` y una de estas URLs:
+   - `http://IP_LAN_DEL_HOST:80` si Coolify publica el puerto 80 en el host.
+   - `http://coolify-proxy:80` si `cloudflared` y el proxy de Coolify comparten red Docker.
+   - `http://127.0.0.1:80` si `cloudflared` usa `network_mode: host`.
+3. No crees un registro `A`: el túnel crea el `CNAME` hacia `*.cfargotunnel.com`.
+4. En Coolify asigna el dominio como `http://alexandria.tudominio.com` y desactiva la generación de certificado: Cloudflare termina el HTTPS. Pon `APP_HOST=alexandria.tudominio.com` sin esquema.
+5. En Cloudflare usa SSL/TLS **Full** (no Flexible) y activa «Always Use HTTPS».
 
 No uses el modo SSL **Flexible**: puede provocar bucles de redirección con Rails.
 
