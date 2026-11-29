@@ -66,7 +66,8 @@ La app se configura desde **Ajustes**, pero también acepta:
 | `DEEPSEEK_API_KEY` | Clave de DeepSeek si prefieres no guardarla en la base de datos. |
 | `DEEPSEEK_BASE_URL` | Endpoint alternativo compatible con OpenAI. Por defecto `https://api.deepseek.com`. |
 | `TELEGRAM_WEBHOOK_SECRET` | Solo si decides usar webhook en lugar de polling. |
-| `DATABASE_URL`, `ALINXANDRIA_DATABASE_PASSWORD` | Conexión en producción. |
+| `DATABASE_URL` | URL de PostgreSQL en producción. Alexandria usa una sola base de datos. |
+| `RAILS_MASTER_KEY` | Clave para descifrar `config/credentials.yml.enc` en producción. |
 | `SOLID_QUEUE_IN_PUMA=1` | Arranca el supervisor de Solid Queue dentro de Puma en producción. |
 | `SLACK_BOT_TOKEN` | Token opcional para pre-rellenar la importación desde Slack. |
 | `SLACK_CHANNEL_ID` | Canal por defecto para la importación desde Slack. |
@@ -213,14 +214,52 @@ app/
 
 ## Despliegue
 
-El proyecto incluye un `Dockerfile` y configuración de Kamal. Para producción:
+La app está preparada para desplegarse con **Coolify** usando el `Dockerfile` incluido. Usa una sola base de datos PostgreSQL: las tablas de Solid Queue, Solid Cache y Solid Cable se crean con las migraciones normales.
 
-1. Define `ALINXANDRIA_DATABASE_PASSWORD` y las credenciales de las bases de datos de cola/cable.
-2. Sirve siempre por **HTTPS** (requisito para PWA y para el menú Compartir).
-3. Arranca Puma con `SOLID_QUEUE_IN_PUMA=1`.
-4. Ejecuta `bin/rails db:prepare` en el arranque.
+### 1. GitHub
 
-> Nota de seguridad: esta app se ha desarrollado con Ruby 4.0.9. Brakeman señala la CVE-2026-132825 para esa versión; actualiza a Ruby 4.0.10 (o superior) en producción.
+El repositorio se sube a GitHub y GitHub Actions ejecuta RuboCop, Brakeman, bundler-audit, importmap audit y los tests en cada push a `main`.
+
+### 2. Coolify
+
+1. Crea un recurso **PostgreSQL** en Coolify y copia su **Internal Database URL**.
+2. Crea una **Application** nueva conectada a tu repositorio de GitHub.
+3. Configura:
+   - **Build Pack:** Dockerfile
+   - **Branch:** `main`
+   - **Port:** `80`
+   - **Health check:** `GET /up`
+4. Añade estas variables de entorno:
+
+```env
+RAILS_ENV=production
+RAILS_MASTER_KEY=<contenido de config/master.key>
+DATABASE_URL=postgres://usuario:password@postgres-interno:5432/base_de_datos
+APP_HOST=alexandria.tudominio.com
+SOLID_QUEUE_IN_PUMA=1
+```
+
+Opcionales:
+
+```env
+DEEPSEEK_API_KEY=sk-...
+MAILER_FROM=alexandria@tudominio.com
+SLACK_BOT_TOKEN=xoxb-...
+SLACK_CHANNEL_ID=C...
+```
+
+5. Asigna tu dominio en Coolify y activa HTTPS (Let's Encrypt).
+6. Despliega. El entrypoint ejecuta `bin/rails db:prepare` automáticamente.
+7. La primera visita al dominio te lleva a crear tu cuenta.
+
+Notas:
+
+- `APP_HOST` debe ser el dominio sin `https://`; se usa para `config.hosts` y para los enlaces de los emails.
+- Mantén **una sola réplica**: el supervisor de Solid Queue y el polling de Telegram corren dentro de Puma.
+- Activa las copias de seguridad del PostgreSQL de Coolify.
+- La PWA y el menú «Compartir con Alexandria» requieren HTTPS; Coolify lo gestiona con Traefik.
+- Para pasar tus enlaces locales a producción, sube el archivo de marcadores desde **Importar** o restaura un dump de PostgreSQL si quieres conservar notas y estados exactos.
+
 
 ---
 
