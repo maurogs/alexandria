@@ -17,27 +17,30 @@ jobs:
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.head_branch == 'main')
-    runs-on: [ self-hosted, coolify ]
+    # Por defecto usa un runner de GitHub. Si tu Coolify solo es accesible
+    # desde la red local, crea la variable COOLIFY_DEPLOY_RUNNER=self-hosted
+    # y registra un runner self-hosted en el repositorio.
+    runs-on: ${{ vars.COOLIFY_DEPLOY_RUNNER || 'ubuntu-latest' }}
 
     steps:
       - name: Trigger Coolify deployment
         env:
-          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
         run: |
           set -euo pipefail
-          : "${COOLIFY_URL:?Falta el secret COOLIFY_URL}"
-          : "${COOLIFY_TOKEN:?Falta el secret COOLIFY_TOKEN}"
-          : "${COOLIFY_APP_UUID:?Falta el secret COOLIFY_APP_UUID}"
 
-          base="${COOLIFY_URL%/}"
-          echo "Solicitando despliegue de ${COOLIFY_APP_UUID} en ${base}"
+          if [ -z "${COOLIFY_WEBHOOK:-}" ]; then
+            echo "::warning::Falta el secret COOLIFY_WEBHOOK. Copia el Deploy Webhook de Coolify y guárdalo en Settings → Secrets and variables → Actions."
+            exit 0
+          fi
 
-          curl --fail --silent --show-error \
-            --request POST \
-            "${base}/api/v1/deploy?uuid=${COOLIFY_APP_UUID}&force=false" \
-            --header "Authorization: Bearer ${COOLIFY_TOKEN}" \
-            --header "Accept: application/json"
+          args=(--fail --silent --show-error --request POST "${COOLIFY_WEBHOOK}")
+          if [ -n "${COOLIFY_TOKEN:-}" ]; then
+            args+=(--header "Authorization: Bearer ${COOLIFY_TOKEN}")
+          fi
+
+          echo "Solicitando despliegue a Coolify…"
+          curl "${args[@]}"
           echo
-          echo "Despliegue solicitado a Coolify."
+          echo "Despliegue solicitado. Sigue el progreso en Coolify."
