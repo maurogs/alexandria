@@ -35,18 +35,20 @@ class Link < ApplicationRecord
   scope :with_ai, -> { where(ai_status: "completed") }
 
   def self.search(query)
-    term = query.to_s.strip
-    return all if term.blank?
+    terms = SearchTerms.call(query)
+    return all if terms.empty?
 
-    sanitized = "%#{sanitize_sql_like(term)}%"
-    left_joins(:tags)
-      .where(
-        "links.title ILIKE :q OR links.description ILIKE :q OR links.summary ILIKE :q " \
-        "OR links.notes ILIKE :q OR links.content ILIKE :q OR links.site_name ILIKE :q " \
-        "OR links.domain ILIKE :q OR links.category ILIKE :q OR tags.name ILIKE :q",
-        q: sanitized
-      )
-      .distinct
+    binds = {}
+    conditions = terms.each_with_index.map do |term, index|
+      key = :"q#{index}"
+      binds[key] = "%#{sanitize_sql_like(term)}%"
+      fields = %w[links.title links.description links.summary links.notes links.content links.site_name links.domain links.category]
+      field_conditions = fields.map { |field| "unaccent(#{field}) ILIKE unaccent(:#{key})" }
+      field_conditions << "unaccent(tags.name) ILIKE unaccent(:#{key})"
+      "(#{field_conditions.join(' OR ')})"
+    end
+
+    left_joins(:tags).where(conditions.join(" OR "), binds).distinct
   end
 
   def self.filtered(params)

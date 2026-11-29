@@ -40,7 +40,7 @@ module Ai
 
     private
       def candidates
-        search_results = @user.links.search(@question).active.limit(8).to_a
+        search_results = LinkSearch.call(@user, @question, limit: 8)
         search_results = @user.links.active.with_ai.recent.limit(8).to_a if search_results.empty?
         search_results = @user.links.active.recent.limit(8).to_a if search_results.empty?
         search_results.first(8)

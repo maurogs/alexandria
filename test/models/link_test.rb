@@ -30,6 +30,23 @@ class LinkTest < ActiveSupport::TestCase
     assert_includes Link.search("lectura profunda"), link
   end
 
+  test "natural language questions find relevant links" do
+    guitar = @user.links.create!(url: "https://example.com/guitarra", title: "Clases de guitarra")
+    other = @user.links.create!(url: "https://example.com/otro", title: "Otra cosa")
+
+    results = Link.search("¿qué cosas de guitarra tengo?")
+    assert_includes results, guitar
+    assert_not_includes results, other
+  end
+
+  test "search is accent insensitive and understands pua/pick" do
+    music = @user.links.create!(url: "https://example.com/musica", title: "Teoría musical")
+    pick = @user.links.create!(url: "https://example.com/picks", title: "Custom guitar picks")
+
+    assert_includes Link.search("musica"), music
+    assert_includes Link.search("pua"), pick
+  end
+
   test "default filter excludes archived links" do
     active = @user.links.create!(url: "https://example.com/activo")
     archived = @user.links.create!(url: "https://example.com/archivado")
