@@ -15,6 +15,10 @@ class LinkEnrichment
     broadcast
 
     fetch_metadata if should_fetch?
+    if @link.image_url.blank? && (fallback = ScreenshotFallback.url_for(@link))
+      @link.image_url = fallback
+      @link.metadata = @link.metadata.merge("screenshot_fallback" => true)
+    end
     @link.title = TitleFromUrl.call(@link.canonical_url) if @link.title.blank?
     heuristic = HeuristicClassifier.new(@link)
     heuristic.call
