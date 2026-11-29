@@ -33,6 +33,30 @@ class LinkImporterTest < ActiveSupport::TestCase
     assert_equal %w[bookmarks lectura rails], link.tags.order(:name).pluck(:name)
   end
 
+  test "keeps the file order when listing newest first" do
+    result = LinkImporter.call(@user, content: "https://example.com/primero\nhttps://example.com/segundo")
+    assert_equal 2, result.created.size
+
+    ordered = @user.links.order(created_at: :desc).limit(2).pluck(:canonical_url)
+    assert_equal [ "https://example.com/primero", "https://example.com/segundo" ], ordered
+  end
+
+  test "can reorder existing links to match a file" do
+    first = @user.links.create!(url: "https://example.com/primero")
+    second = @user.links.create!(url: "https://example.com/segundo")
+
+    result = LinkImporter.call(
+      @user,
+      content: "https://example.com/segundo\nhttps://example.com/primero",
+      reorder: true
+    )
+
+    assert_equal 2, result.duplicates
+    assert_equal 2, result.reordered
+    ordered = @user.links.order(created_at: :desc).limit(2).pluck(:id)
+    assert_equal [ second.id, first.id ], ordered
+  end
+
   test "ignores non-importable content" do
     result = LinkImporter.call(@user, content: "nada que importar")
     assert_equal 0, result.found

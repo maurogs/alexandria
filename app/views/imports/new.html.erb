@@ -49,6 +49,11 @@
             <span><%= icon "sparkles", size: 12 %> Clasificación con IA en segundo plano.</span>
             <span><%= icon "clock", size: 12 %> Hasta <%= UrlExtractor::MAX_URLS %> enlaces por importación.</span>
           </div>
+          <label class="checkbox mt-2">
+            <input type="checkbox" name="reorder" value="1">
+            <span>Reordenar los enlaces existentes según el orden del archivo</span>
+          </label>
+          <p class="hint">El primer enlace del archivo aparecerá primero en la biblioteca. Útil al volver a subir un export.</p>
         </div>
       </div>
 

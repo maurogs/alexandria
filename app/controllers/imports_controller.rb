@@ -67,7 +67,12 @@ class ImportsController < ApplicationController
     tags = @tags.split(",").map(&:strip).reject(&:blank?).uniq
     tags = [ "slack" ] if tags.empty? && slack_result.present?
 
-    result = LinkImporter.call(current_user, content: content, tags: tags)
+    result = LinkImporter.call(
+      current_user,
+      content: content,
+      tags: tags,
+      reorder: params[:reorder] == "1"
+    )
 
     if result.found.zero?
       flash.now[:alert] = "No he encontrado ningún enlace importable. Revisa el texto o el canal de Slack."
@@ -78,6 +83,7 @@ class ImportsController < ApplicationController
     notice = "Importación terminada: #{result.created.size} nuevos, #{result.duplicates} ya estaban en tu biblioteca"
     notice += " y #{result.failed} no se pudieron guardar" if result.failed.positive?
     notice += "."
+    notice += " #{result.reordered} enlaces reordenados según el archivo." if result.reordered.positive?
     notice += " Se procesaron solo los primeros #{UrlExtractor::MAX_URLS} enlaces." if result.truncated
     if slack_result.present?
       notice += " Slack: #{slack_result.message_count} mensajes y #{slack_result.thread_count} hilos revisados."

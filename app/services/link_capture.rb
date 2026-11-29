@@ -7,16 +7,17 @@ class LinkCapture
     end
   end
 
-  def self.call(user, url:, title: nil, notes: nil, tags: nil)
-    new(user, url: url, title: title, notes: notes, tags: tags).call
+  def self.call(user, url:, title: nil, notes: nil, tags: nil, created_at: nil)
+    new(user, url: url, title: title, notes: notes, tags: tags, created_at: created_at).call
   end
 
-  def initialize(user, url:, title: nil, notes: nil, tags: nil)
+  def initialize(user, url:, title: nil, notes: nil, tags: nil, created_at: nil)
     @user = user
     @raw_url = url.to_s.strip
     @title = title.to_s.strip.presence
     @notes = notes.to_s.strip.presence
     @tags = Array(tags).filter_map { |tag| tag.to_s.strip.presence }
+    @created_at = created_at
   end
 
   def call
@@ -27,6 +28,7 @@ class LinkCapture
     return Result.new(link: existing, created: false) if existing
 
     link = @user.links.new(url: @raw_url, title: @title, notes: @notes)
+    link.created_at = @created_at if @created_at
     if link.save
       link.apply_tags!(@tags) if @tags.any?
       LinkEnrichmentJob.perform_later(link.id)
