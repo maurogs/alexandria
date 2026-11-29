@@ -1,0 +1,43 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [ "CI" ]
+    types: [ completed ]
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: [ self-hosted, coolify ]
+
+    steps:
+      - name: Trigger Coolify deployment
+        env:
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+        run: |
+          set -euo pipefail
+          : "${COOLIFY_URL:?Falta el secret COOLIFY_URL}"
+          : "${COOLIFY_TOKEN:?Falta el secret COOLIFY_TOKEN}"
+          : "${COOLIFY_APP_UUID:?Falta el secret COOLIFY_APP_UUID}"
+
+          base="${COOLIFY_URL%/}"
+          echo "Solicitando despliegue de ${COOLIFY_APP_UUID} en ${base}"
+
+          curl --fail --silent --show-error \
+            --request POST \
+            "${base}/api/v1/deploy?uuid=${COOLIFY_APP_UUID}&force=false" \
+            --header "Authorization: Bearer ${COOLIFY_TOKEN}" \
+            --header "Accept: application/json"
+          echo
+          echo "Despliegue solicitado a Coolify."
