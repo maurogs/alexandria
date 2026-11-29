@@ -1,9 +1,6 @@
 <article id="<%= dom_id(link) %>" class="link-card <%= 'is-processing' if link.ai_pending? %>">
   <%= link_to link_path(link), class: "link-card-media", aria: { label: link.display_title } do %>
-    <span class="media-fallback" style="--hue: <%= domain_hue(link) %>">
-      <span class="media-initial"><%= domain_initial(link) %></span>
-      <span class="media-domain"><%= link.domain %></span>
-    </span>
+    <%= render "links/cover", link: link %>
     <% if link.thumbnail_url.present? %>
       <%= image_tag link.thumbnail_url, alt: "", loading: "lazy", referrerpolicy: "no-referrer",
             data: { controller: "image", action: "error->image#hide" } %>

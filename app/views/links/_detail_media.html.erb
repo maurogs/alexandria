@@ -1,8 +1,5 @@
 <div id="<%= dom_id(link, :media) %>" class="detail-media">
-  <span class="media-fallback" style="--hue: <%= domain_hue(link) %>">
-    <span class="media-initial"><%= domain_initial(link) %></span>
-    <span class="media-domain"><%= link.domain %></span>
-  </span>
+  <%= render "links/cover", link: link %>
   <% if link.thumbnail_url.present? %>
     <%= image_tag link.thumbnail_url, alt: "", referrerpolicy: "no-referrer",
           data: { controller: "image", action: "error->image#hide" } %>

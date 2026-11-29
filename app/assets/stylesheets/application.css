@@ -2284,3 +2284,48 @@ button.popover-item { font: inherit; cursor: pointer; }
 .file-drop.has-file > svg { color: var(--green); }
 .file-drop.has-file strong { color: var(--green); }
 .file-drop.has-file .file-status { color: var(--green); font-weight: 500; }
+
+/* Reddit fallback cover for text-only posts */
+.reddit-cover {
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(20px, 4vw, 34px);
+  color: #f8ece2;
+  background:
+    radial-gradient(120% 110% at 100% 0%, rgba(255, 69, 0, 0.42), transparent 58%),
+    linear-gradient(140deg, #25150f 0%, #3a1c12 55%, #1b1210 100%);
+  gap: 8px;
+  text-align: left;
+}
+.reddit-cover::after { opacity: 0.08; }
+.reddit-cover-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(248, 236, 226, 0.62);
+}
+.reddit-cover-brand i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff4500;
+  box-shadow: 0 0 0 3px rgba(255, 69, 0, 0.18);
+}
+.reddit-cover-sub {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: #fff4e9;
+  overflow-wrap: anywhere;
+}
+.reddit-cover-stats {
+  font-size: 10.5px;
+  color: rgba(248, 236, 226, 0.55);
+  font-variant-numeric: tabular-nums;
+}

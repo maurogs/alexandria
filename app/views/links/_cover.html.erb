@@ -1,0 +1,16 @@
+<% if link.reddit? && link.reddit_subreddit.present? %>
+  <span class="media-fallback reddit-cover" style="--hue: <%= domain_hue(link) %>">
+    <span class="reddit-cover-brand"><i></i>reddit</span>
+    <strong class="reddit-cover-sub">r/<%= link.reddit_subreddit %></strong>
+    <span class="reddit-cover-stats">
+      <% if link.metadata["score"].present? %><%= link.metadata["score"] %> puntos<% end %>
+      <% if link.metadata["score"].present? && link.metadata["comments"].present? %> · <% end %>
+      <% if link.metadata["comments"].present? %><%= link.metadata["comments"] %> comentarios<% end %>
+    </span>
+  </span>
+<% else %>
+  <span class="media-fallback" style="--hue: <%= domain_hue(link) %>">
+    <span class="media-initial"><%= domain_initial(link) %></span>
+    <span class="media-domain"><%= link.domain %></span>
+  </span>
+<% end %>

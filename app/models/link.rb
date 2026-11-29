@@ -134,6 +134,14 @@ class Link < ApplicationRecord
     host.to_s.match?(/(youtube\.com|youtu\.be)\z/i)
   end
 
+  def reddit?
+    host.to_s.match?(/(^|\.)reddit\.com\z/i)
+  end
+
+  def reddit_subreddit
+    metadata["subreddit"].presence || canonical_url[%r{/r/([^/]+)}, 1]
+  end
+
   def youtube_id
     metadata["youtube_id"] || UrlNormalizer.youtube_id(canonical_url)
   end
