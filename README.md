@@ -284,6 +284,36 @@ Notas:
 No uses el modo SSL **Flexible**: puede provocar bucles de redirección con Rails.
 
 
+### CI/CD con Coolify
+
+El CI principal usa runners de GitHub para tests, lint, seguridad y build de Docker. El despliegue se lanza desde GitHub Actions al terminar el CI en `main`.
+
+1. En Coolify, abre la aplicación → **Webhooks** → copia el **Deploy Webhook URL**.
+2. En GitHub, ve a **Settings → Secrets and variables → Actions** y crea el repository secret:
+
+```text
+COOLIFY_WEBHOOK=<deploy-webhook-url>
+```
+
+3. Si el webhook requiere token de API de Coolify, crea también:
+
+```text
+COOLIFY_TOKEN=<api-token-de-coolify>
+```
+
+4. El workflow `.github/workflows/deploy.yml` hará:
+
+```bash
+curl --request POST "$COOLIFY_WEBHOOK"
+```
+
+El webhook ya identifica la aplicación; no hace falta poner el UUID en el workflow.
+
+Si tu Coolify solo es accesible desde la red local, crea el repository variable `COOLIFY_DEPLOY_RUNNER` con el valor `self-hosted` y registra un runner en el repositorio. En ese caso, el runner solo ejecuta `curl` contra Coolify; no descarga ni ejecuta el código de la app.
+
+Desactiva el auto-deploy nativo de Coolify si usas este workflow, para no lanzar dos despliegues por push.
+
+
 ---
 
 Hecho para una sola persona: tú y tu biblioteca.
