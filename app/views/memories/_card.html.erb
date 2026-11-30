@@ -46,7 +46,7 @@
       <% end %>
     </div>
     <span class="memory-card-meta">
-      <% if memory.event? && memory.memory_reminders.pending.exists? %>
+      <% if memory.event? && memory.memory_reminders.any? { |reminder| reminder.sent_at.nil? } %>
         <%= icon "bell", size: 11 %> Aviso
       <% elsif memory.media_item.present? %>
         <%= icon "image", size: 11 %> Archivo

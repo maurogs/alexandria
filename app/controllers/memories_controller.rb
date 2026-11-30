@@ -31,7 +31,7 @@ class MemoriesController < ApplicationController
 
     @total_count = scope.count
     @page = [ params[:page].to_i, 1 ].max
-    @memories = scope.includes(:media_item).limit(PER_PAGE).offset((@page - 1) * PER_PAGE)
+    @memories = scope.includes(:media_item, :memory_reminders).limit(PER_PAGE).offset((@page - 1) * PER_PAGE)
     @total_pages = [ (@total_count.to_f / PER_PAGE).ceil, 1 ].max
 
     if @tab == "upcoming" && params[:q].blank?
