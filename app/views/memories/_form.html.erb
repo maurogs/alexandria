@@ -163,7 +163,16 @@
           <label class="memory-check"><input type="checkbox" name="remove_media" value="1"> <span>Quitar archivo</span></label>
         </div>
       <% end %>
-      <%= file_field_tag :file, accept: "image/*,audio/*,application/pdf,video/*", class: "input" %>
+      <div class="memory-file-field" data-controller="file-input">
+        <label class="memory-file-drop">
+          <span class="memory-file-icon"><%= icon "upload", size: 20 %></span>
+          <strong>Adjuntar foto, audio o PDF</strong>
+          <span>Arrastra un archivo o elígelo desde tu dispositivo</span>
+          <%= file_field_tag :file, accept: "image/*,audio/*,application/pdf,video/*", class: "memory-file-input",
+                data: { "file-input-target" => "input", action: "change->file-input#update" } %>
+          <small class="memory-file-status" data-file-input-target="status">Ningún archivo seleccionado</small>
+        </label>
+      </div>
       <p class="hint">Opcional. También puedes enviarlo al bot de Telegram y elegir el tipo allí. Máximo <%= MediaItem::MAX_BYTES / 1.megabyte %> MB.</p>
     </div>
   </section>
