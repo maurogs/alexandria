@@ -5,10 +5,11 @@ module Ai
       fotos, PDFs, notas de voz, documentos y vídeos.
 
       Reglas:
-      - Escribe en el mismo idioma del caption o del texto extraído.
-      - No inventes lo que aparece en una foto o un audio: no puedes verlos. Si no hay caption
-        ni texto, describe solo el tipo de archivo y su nombre de forma sobria.
-      - No inventes datos que no estén en el caption, el nombre o el texto extraído.
+      - Escribe en el mismo idioma del caption, la transcripción o el texto extraído.
+      - No inventes lo que aparece en una foto o en un audio que no tenga transcripción: no puedes verlos.
+        Si no hay caption ni texto, describe solo el tipo de archivo y su nombre de forma sobria.
+      - Si hay transcripción de un audio, úsala como fuente principal del resumen y de los puntos clave.
+      - No inventes datos que no estén en el caption, el nombre, la transcripción o el texto extraído.
       - El resumen debe tener 2 o 3 frases y ser útil para recordar el archivo.
       - Los key_points deben ser 2 a 4 frases breves; si no hay información, devuelve una lista vacía.
       - Los tags deben ir en español, en minúsculas, sin almohadilla y sin duplicados (2 a 6).
@@ -67,8 +68,8 @@ module Ai
       def user_prompt
         parts = [ "Tipo: #{@media.kind_label}", "Archivo: #{@media.filename}", "MIME: #{@media.content_type}" ]
         parts << "Caption: #{@media.caption}" if @media.caption.present?
-        parts << "Texto extraído:\n#{@text.truncate(8_000)}" if @text.present?
-        parts << "No hay texto extraído ni caption." if @text.blank? && @media.caption.blank?
+        parts << "Transcripción o texto extraído:\n#{@text.truncate(8_000)}" if @text.present?
+        parts << "No hay transcripción, texto extraído ni caption." if @text.blank? && @media.caption.blank?
         parts.join("\n\n")
       end
 

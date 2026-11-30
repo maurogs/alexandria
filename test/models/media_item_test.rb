@@ -21,6 +21,16 @@ class MediaItemTest < ActiveSupport::TestCase
     assert_equal "image", media.kind
   end
 
+  test "searches inside transcripts" do
+    media = @user.media_items.create!(
+      filename: "nota.ogg",
+      content_type: "audio/ogg",
+      file_data: "ogg",
+      transcript: "Recuérdame comprar pan para la cena"
+    )
+    assert_includes MediaItem.search("comprar pan"), media
+  end
+
   test "searches by caption and summary" do
     media = @user.media_items.create!(filename: "foto.jpg", content_type: "image/jpeg", file_data: "img", caption: "Guitarra en Madrid")
     assert_includes MediaItem.search("guitarra"), media

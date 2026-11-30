@@ -31,8 +31,9 @@ module Telegram
 
       if result.success?
         media = result.media
+        status = media.audio? ? "Lo estoy transcribiendo y clasificando con IA." : "Lo estoy clasificando con IA."
         "Guardado: <b>#{ERB::Util.html_escape(media.display_title)}</b>\n" \
-          "#{media.kind_label} · #{media.size_label}\nLo estoy clasificando con IA."
+          "#{media.kind_label} · #{media.size_label}\n#{status}"
       else
         "No he podido guardar el archivo: #{ERB::Util.html_escape(result.error)}"
       end

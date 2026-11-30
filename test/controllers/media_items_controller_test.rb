@@ -37,6 +37,14 @@ class MediaItemsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/attachment/, response.headers["Content-Disposition"])
   end
 
+  test "reclassifies a media item" do
+    assert_enqueued_with(job: MediaEnrichmentJob) do
+      post reclassify_media_item_path(@media)
+    end
+    assert_redirected_to media_item_path(@media)
+    assert_equal "pending", @media.reload.ai_status
+  end
+
   test "deletes a media item" do
     assert_difference -> { @user.media_items.count }, -1 do
       delete media_item_path(@media)

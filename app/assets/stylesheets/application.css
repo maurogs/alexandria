@@ -2488,3 +2488,37 @@ button.popover-item { font: inherit; cursor: pointer; }
   .media-toolbar { padding: 10px; }
   .media-toolbar .segmented { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
 }
+
+.media-transcript {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+}
+.media-transcript summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.media-transcript-text {
+  margin-top: 10px;
+  font-family: var(--font-reading);
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  white-space: pre-line;
+}
+.media-transcript-text p { margin: 0 0 0.7em; }
+.media-transcript-text p:last-child { margin-bottom: 0; }
+.media-transcript-note {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--faint);
+}

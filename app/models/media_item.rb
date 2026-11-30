@@ -24,7 +24,7 @@ class MediaItem < ApplicationRecord
     sanitized = "%#{sanitize_sql_like(term)}%"
     where(
       "media_items.title ILIKE :q OR media_items.caption ILIKE :q OR media_items.filename ILIKE :q " \
-      "OR media_items.summary ILIKE :q OR media_items.category ILIKE :q",
+      "OR media_items.summary ILIKE :q OR media_items.category ILIKE :q OR media_items.transcript ILIKE :q",
       q: sanitized
     )
   end

@@ -39,6 +39,16 @@
       <% if @media.caption.present? %>
         <p class="media-caption"><%= simple_format(@media.caption) %></p>
       <% end %>
+      <% if @media.transcript.present? %>
+        <details class="media-transcript" open>
+          <summary><%= icon "music", size: 13 %> Transcripción</summary>
+          <div class="media-transcript-text"><%= simple_format(@media.transcript) %></div>
+        </details>
+      <% elsif @media.audio? %>
+        <p class="media-transcript-note">
+          Sin transcripción<% reason = @media.metadata.to_h["transcription_error"].presence %><%= ": #{reason}" if reason %>.
+        </p>
+      <% end %>
       <div class="detail-meta">
         <span><%= icon "calendar", size: 12 %> <%= @media.created_at.strftime("%-d %b %Y, %H:%M") %></span>
         <span><%= icon "download", size: 12 %> <%= @media.size_label %></span>
@@ -46,6 +56,9 @@
       </div>
       <div class="detail-actions">
         <%= link_to download_media_item_path(@media), class: "btn btn-primary btn-sm" do %><%= icon "download", size: 15 %> Descargar<% end %>
+        <%= button_to reclassify_media_item_path(@media), method: :post, class: "btn btn-secondary btn-sm" do %>
+          <%= icon "refresh", size: 15 %> Reanalizar
+        <% end %>
         <%= link_to @media.image? ? file_media_item_path(@media) : download_media_item_path(@media), target: "_blank", rel: "noopener", class: "btn btn-secondary btn-sm" do %><%= icon "external-link", size: 15 %> Abrir original<% end %>
         <span class="spacer"></span>
         <%= button_to media_item_path(@media), method: :delete, class: "btn btn-ghost btn-sm",

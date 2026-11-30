@@ -83,6 +83,50 @@ class DeepSeekClient
     )
   end
 
+  # DeepSeek Speech to Text. Accepts 16-bit PCM WAV or Ogg Opus up to 8 MB
+  # and 120 seconds, and returns the transcript as plain text.
+  def transcribe(data:, filename:, content_type: "audio/ogg")
+    raise Error, "Falta la API key de DeepSeek" if @api_key.blank?
+
+    uri = URI("#{BASE_URL.delete_suffix('/')}/v1/tools/asr")
+    request = Net::HTTP::Post.new(uri)
+    request["Authorization"] = "Bearer #{@api_key}"
+    request.set_form(
+      [ [ "file", data.to_s.b, { filename: filename.presence || "audio.ogg", content_type: content_type.presence || "audio/ogg" } ] ],
+      "multipart/form-data"
+    )
+
+    http = Net::HTTP.new(uri.host, uri.port)
+    http.use_ssl = uri.scheme == "https"
+    http.open_timeout = 10
+    http.read_timeout = 180
+    response = http.request(request)
+
+    case response
+    when Net::HTTPSuccess
+      text = JSON.parse(response.body)["text"].to_s.strip
+      raise Error, "DeepSeek no devolvió ninguna transcripción" if text.blank?
+      text
+    when Net::HTTPBadRequest
+      raise Error.new("El audio no está en un formato compatible (Ogg Opus o WAV)", status: 400)
+    when Net::HTTPRequestEntityTooLarge
+      raise Error.new("El audio supera el límite de 8 MB de DeepSeek", status: 413)
+    when Net::HTTPUnauthorized
+      raise Error.new("La API key de DeepSeek no es válida", status: 401)
+    when Net::HTTPPaymentRequired
+      raise Error.new("La cuenta de DeepSeek no tiene saldo", status: 402)
+    when Net::HTTPTooManyRequests
+      raise Error.new("DeepSeek está ocupado con otras transcripciones, inténtalo en unos segundos", status: 429)
+    else
+      detail = JSON.parse(response.body).dig("error", "message") rescue response.body.to_s.truncate(200)
+      raise Error.new("DeepSeek respondió #{response.code}: #{detail}", status: response.code.to_i)
+    end
+  rescue JSON::ParserError
+    raise Error, "DeepSeek devolvió una transcripción ilegible"
+  rescue SocketError, Timeout::Error, Errno::ECONNREFUSED, OpenSSL::SSL::SSLError => e
+    raise Error, "No se pudo conectar con DeepSeek (#{e.class})"
+  end
+
   def self.extract_json(text)
     clean = text.to_s.strip.sub(/\A```(?:json)?\s*/i, "").sub(/\s*```\z/, "")
     JSON.parse(clean)

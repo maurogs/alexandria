@@ -35,6 +35,7 @@ Rails.application.routes.draw do
     member do
       get :file
       get :download
+      post :reclassify
     end
   end
 

@@ -1,7 +1,7 @@
 class MediaItemsController < ApplicationController
   PER_PAGE = 24
 
-  before_action :set_media, only: %i[show file download destroy]
+  before_action :set_media, only: %i[show file download destroy reclassify]
 
   def index
     @page = [ params[:page].to_i, 1 ].max
@@ -42,6 +42,12 @@ class MediaItemsController < ApplicationController
       filename: @media.filename,
       type: @media.file_type,
       disposition: "attachment"
+  end
+
+  def reclassify
+    @media.update_columns(transcript: nil, ai_status: "pending", ai_error: nil)
+    MediaEnrichmentJob.perform_later(@media.id)
+    redirect_to media_item_path(@media), notice: "Reanalizando el archivo con IA…"
   end
 
   def destroy
