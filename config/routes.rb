@@ -39,6 +39,21 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :memories, path: "memoria", only: [ :index, :show, :new, :create, :edit, :update, :destroy ] do
+    member do
+      get :reveal
+      post :reclassify
+    end
+  end
+
+  resources :guides, only: [ :index, :show, :new, :create, :destroy ] do
+    member do
+      get :preview
+      get :download
+      post :reclassify
+    end
+  end
+
   resources :tags, only: [ :index, :show, :update, :destroy ]
   get "collections", to: "collections#index", as: :collections
 

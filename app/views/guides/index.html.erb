@@ -1,0 +1,58 @@
+<% content_for :title, "Guías" %>
+<% content_for :kicker, "Documentos vivos" %>
+<% content_for :page_heading, "Guías" %>
+
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><%= @total_count %> <%= @total_count == 1 ? "guía" : "guías" %></p>
+    <h1 class="page-title">Guías</h1>
+    <p class="subtitle">Documentos HTML que se abren tal cual: procesos, configuraciones y análisis con su diseño y su interactividad.</p>
+  </div>
+  <div class="page-head-actions">
+    <%= link_to new_guide_path, class: "btn btn-primary btn-sm" do %><%= icon "upload", size: 15 %> Subir guía<% end %>
+  </div>
+</div>
+
+<div class="media-toolbar">
+  <div class="segmented" aria-label="Resumen">
+    <span class="is-active">Todas <span class="n"><%= @total_count %></span></span>
+  </div>
+  <span class="spacer"></span>
+  <%= form_with url: guides_path, method: :get, class: "toolbar-filters" do %>
+    <label class="toolbar-search">
+      <%= icon "search", size: 14 %>
+      <input type="search" name="q" value="<%= params[:q] %>" placeholder="Buscar en tus guías…" aria-label="Buscar en guías">
+    </label>
+  <% end %>
+</div>
+
+<% if @guides.any? %>
+  <div class="library-meta">
+    <span>Mostrando <%= (@page - 1) * GuidesController::PER_PAGE + 1 %>–<%= [@page * GuidesController::PER_PAGE, @total_count].min %> de <%= @total_count %></span>
+    <span class="flex items-center gap-1"><%= icon "file-code", size: 11 %> Se abren en un visor aislado</span>
+  </div>
+
+  <div class="guides-grid">
+    <% @guides.each do |guide| %>
+      <%= render "guides/card", guide: guide %>
+    <% end %>
+  </div>
+
+  <% if @total_pages > 1 %>
+    <nav class="pagination" aria-label="Paginación">
+      <% if @page > 1 %><%= link_to guides_path(q: params[:q], page: @page - 1), aria: { label: "Página anterior" } do %><%= icon "chevron-left", size: 14 %><% end %><% end %>
+      <% (1..@total_pages).each do |page| %>
+        <% next if @total_pages > 7 && (page - @page).abs > 2 && page != 1 && page != @total_pages %>
+        <%= page == @page ? tag.span(page, class: "is-current") : link_to(page, guides_path(q: params[:q], page: page)) %>
+      <% end %>
+      <% if @page < @total_pages %><%= link_to guides_path(q: params[:q], page: @page + 1), aria: { label: "Página siguiente" } do %><%= icon "chevron-right", size: 14 %><% end %><% end %>
+    </nav>
+  <% end %>
+<% else %>
+  <%= render "shared/empty_state",
+    icon_name: "file-code",
+    title: params[:q].present? ? "Sin resultados" : "Todavía no hay guías",
+    description: params[:q].present? ? "Prueba con otras palabras." : "Sube un HTML autocontenido y podrás abrirlo aquí con su diseño, sus pestañas y sus botones. También puedes enviarlo al bot de Telegram.",
+    action_label: params[:q].present? ? nil : "Subir una guía",
+    action_path: params[:q].present? ? nil : new_guide_path %>
+<% end %>

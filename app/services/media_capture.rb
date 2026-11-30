@@ -5,12 +5,13 @@ class MediaCapture
     end
   end
 
-  def self.call(user, data:, content_type:, filename: nil, caption: nil, source: "telegram", telegram_file_id: nil, metadata: {})
+  def self.call(user, data:, content_type:, filename: nil, caption: nil, source: "telegram", telegram_file_id: nil, metadata: {}, memory: nil, enqueue_enrichment: true)
     new(user, data: data, content_type: content_type, filename: filename, caption: caption,
-        source: source, telegram_file_id: telegram_file_id, metadata: metadata).call
+        source: source, telegram_file_id: telegram_file_id, metadata: metadata,
+        memory: memory, enqueue_enrichment: enqueue_enrichment).call
   end
 
-  def initialize(user, data:, content_type:, filename:, caption:, source:, telegram_file_id:, metadata:)
+  def initialize(user, data:, content_type:, filename:, caption:, source:, telegram_file_id:, metadata:, memory:, enqueue_enrichment:)
     @user = user
     @data = data.to_s.b
     @content_type = content_type.to_s.presence || "application/octet-stream"
@@ -19,6 +20,8 @@ class MediaCapture
     @source = source
     @telegram_file_id = telegram_file_id
     @metadata = metadata || {}
+    @memory = memory
+    @enqueue_enrichment = enqueue_enrichment
   end
 
   def call
@@ -36,11 +39,12 @@ class MediaCapture
       caption: @caption,
       source: @source,
       telegram_file_id: @telegram_file_id,
+      memory: @memory,
       metadata: @metadata
     )
 
     if media.save
-      MediaEnrichmentJob.perform_later(media.id)
+      MediaEnrichmentJob.perform_later(media.id) if @enqueue_enrichment
       Result.new(media: media, created: true)
     else
       Result.new(media: media, error: media.errors.full_messages.to_sentence, created: false)

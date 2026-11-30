@@ -112,6 +112,27 @@
       <% end %>
     </section>
 
+    <% if @recent_guides.any? %>
+      <section>
+        <div class="section-head">
+          <h2>Guías recientes</h2>
+          <%= link_to "Ver todas", guides_path, class: "link-more" %>
+        </div>
+        <div class="guide-strip-list">
+          <% @recent_guides.each do |guide| %>
+            <%= link_to guide_path(guide), class: "guide-strip" do %>
+              <span class="guide-strip-icon"><%= icon "file-code", size: 17 %></span>
+              <span class="guide-strip-body">
+                <strong><%= guide.display_title %></strong>
+                <small>HTML · <%= guide.size_label %> · <%= relative_saved(guide.created_at) %></small>
+              </span>
+              <%= icon "chevron-right", size: 15 %>
+            <% end %>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
     <% if @favorites.any? %>
       <section>
         <div class="section-head">
@@ -128,6 +149,27 @@
   </div>
 
   <aside class="dash-aside">
+    <% if @upcoming_memories.any? %>
+      <div class="panel aside-panel">
+        <div class="aside-title">
+          <span>Lo que viene</span>
+          <%= link_to "Memoria", memories_path(tab: "upcoming") %> <%= icon "chevron-right", size: 12 %>
+        </div>
+        <div class="upcoming-list">
+          <% @upcoming_memories.each do |memory| %>
+            <% day, month = memory_date_badge(memory) %>
+            <%= link_to memory_path(memory), class: "upcoming-item" do %>
+              <span class="upcoming-date"><b><%= day %></b><span><%= month %></span></span>
+              <span class="upcoming-body">
+                <strong><%= memory.display_title %></strong>
+                <small><%= memory.date_label %></small>
+              </span>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
     <div class="panel aside-panel">
       <div class="aside-title">
         <span>Tu semana</span>

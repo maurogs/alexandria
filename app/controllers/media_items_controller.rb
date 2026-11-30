@@ -8,7 +8,7 @@ class MediaItemsController < ApplicationController
     @kind = params[:kind].presence
     @kind = nil unless MediaItem::KINDS.include?(@kind)
 
-    base = current_user.media_items
+    base = current_user.media_items.in_gallery
     @counts = {
       all: base.count,
       image: base.where(kind: "image").count,

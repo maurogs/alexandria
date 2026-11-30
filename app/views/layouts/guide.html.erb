@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <title><%= page_title(content_for(:title) || @guide&.display_title) %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#FBF7EF">
+    <meta name="description" content="Guía HTML de Alexandria.">
+    <%= csrf_meta_tags %>
+    <%= yield :head %>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+
+    <script>
+      (function() {
+        try {
+          var saved = localStorage.getItem("alexandria-theme");
+          var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+
+  <body class="guide-body">
+    <header class="guide-bar">
+      <div class="guide-bar-left">
+        <%= link_to guides_path, class: "guide-back", aria: { label: "Volver a Guías" } do %><%= icon "arrow-left", size: 19 %><% end %>
+        <div class="guide-bar-title">
+          <span class="guide-bar-kicker">Guía HTML</span>
+          <strong><%= @guide.display_title %></strong>
+        </div>
+      </div>
+
+      <div class="guide-bar-actions">
+        <span class="guide-bar-meta hide-mobile"><%= @guide.size_label %></span>
+        <%= link_to preview_guide_path(@guide), target: "_blank", rel: "noopener", class: "btn btn-ghost btn-sm", title: "Abrir en una pestaña nueva" do %>
+          <%= icon "external-link", size: 15 %><span class="hide-mobile">Abrir</span>
+        <% end %>
+        <%= link_to download_guide_path(@guide), class: "btn btn-secondary btn-sm" do %>
+          <%= icon "download", size: 15 %><span class="hide-mobile">Descargar</span>
+        <% end %>
+        <%= button_to guide_path(@guide), method: :delete, class: "btn btn-ghost btn-sm", aria: { label: "Eliminar guía" },
+              form: { data: { turbo_confirm: "¿Eliminar esta guía? No se puede deshacer." } } do %>
+          <%= icon "trash", size: 15 %>
+        <% end %>
+      </div>
+    </header>
+
+    <main class="guide-main">
+      <%= yield %>
+    </main>
+
+    <div id="toasts" class="toast-stack" aria-live="polite"></div>
+  </body>
+</html>

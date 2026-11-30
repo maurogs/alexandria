@@ -1,0 +1,13 @@
+<% content_for :title, @guide.display_title %>
+
+<div class="guide-viewer">
+  <iframe
+    class="guide-frame"
+    src="<%= preview_guide_path(@guide) %>"
+    title="<%= @guide.display_title %>"
+    sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads"
+    allow="clipboard-write"
+    referrerpolicy="no-referrer"
+    loading="eager">
+  </iframe>
+</div>

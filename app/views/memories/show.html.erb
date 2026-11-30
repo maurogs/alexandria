@@ -1,0 +1,204 @@
+<% content_for :title, @memory.display_title %>
+<% content_for :kicker, "Memoria · #{@memory.kind_label}" %>
+<% content_for :page_heading, @memory.kind_label %>
+<% content_for :head do %>
+  <% if @memory.has_location? %>
+    <%= stylesheet_link_tag "leaflet", "data-turbo-track": "reload" %>
+  <% end %>
+<% end %>
+
+<div class="memory-show-head">
+  <%= link_to memories_path(tab: memory_tab_for(@memory)), class: "btn btn-ghost btn-xs" do %>
+    <%= icon "arrow-left", size: 13 %> Memoria
+  <% end %>
+  <span class="text-xs text-faint"><%= relative_saved(@memory.created_at) %></span>
+  <span class="spacer"></span>
+  <%= link_to edit_memory_path(@memory), class: "btn btn-secondary btn-sm" do %><%= icon "edit", size: 14 %> Editar<% end %>
+  <%= button_to reclassify_memory_path(@memory), method: :post, class: "btn btn-ghost btn-sm" do %><%= icon "refresh", size: 14 %> Reanalizar<% end %>
+  <%= button_to memory_path(@memory), method: :delete, class: "btn btn-ghost btn-sm", aria: { label: "Eliminar recuerdo" },
+        form: { data: { turbo_confirm: "¿Eliminar este recuerdo? No se puede deshacer." } } do %>
+    <%= icon "trash", size: 14 %>
+  <% end %>
+</div>
+
+<div class="memory-show-layout">
+  <div class="memory-show-main">
+    <div class="detail-kicker">
+      <span class="badge badge--accent"><%= icon memory_kind_icon(@memory.kind), size: 11 %> <%= @memory.kind_label %></span>
+      <% if @memory.source == "telegram" %><span class="badge"><%= icon "bot", size: 11 %> Telegram</span><% end %>
+      <% if @memory.recurrence == "yearly" %><span class="badge"><%= icon "refresh", size: 11 %> Cada año</span><% end %>
+      <% if @memory.secret? %><span class="badge badge--red"><%= icon "lock", size: 11 %> Cifrado</span><% end %>
+    </div>
+
+    <h1 class="detail-title"><%= @memory.display_title %></h1>
+
+    <% if @memory.event? && @memory.next_occurrence_at.present? %>
+      <div class="memory-event-banner">
+        <% day, month = memory_date_badge(@memory) %>
+        <div class="memory-event-date">
+          <b><%= day %></b><span><%= month %></span>
+        </div>
+        <div class="memory-event-copy">
+          <strong><%= @memory.date_label %></strong>
+          <small><%= @memory.recurrence == "yearly" ? "Se repite cada año" : "Evento único" %><% if @memory.location_name.present? %> · <%= @memory.location_name %><% end %></small>
+        </div>
+        <% if @memory.memory_reminders.pending.exists? %>
+          <span class="badge badge--green"><%= icon "bell", size: 11 %> Aviso activo</span>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @memory.secret? %>
+      <div class="memory-secret-card" data-controller="secret" data-secret-url-value="<%= reveal_memory_path(@memory) %>">
+        <div class="memory-secret-head">
+          <span class="memory-secret-icon"><%= icon "lock", size: 20 %></span>
+          <div>
+            <strong><%= @memory.secret_label.presence || @memory.display_title %></strong>
+            <% if @memory.secret_username.present? %><small><%= @memory.secret_username %></small><% end %>
+          </div>
+        </div>
+        <div class="memory-secret-value" data-secret-target="value">••••••••••••</div>
+        <div class="memory-secret-actions">
+          <button type="button" class="btn btn-secondary btn-sm" data-secret-target="revealButton" data-action="secret#reveal">
+            <%= icon "eye", size: 14 %> Ver
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" data-secret-target="copyButton" data-action="secret#copy" hidden>
+            <%= icon "copy", size: 14 %> Copiar
+          </button>
+        </div>
+        <p class="hint">Cifrado en la base de datos. No se envía a la IA ni aparece en la búsqueda normal.</p>
+      </div>
+    <% end %>
+
+    <% if @memory.media_item.present? %>
+      <% media = @memory.media_item %>
+      <% if @memory.secret? %>
+        <details class="memory-secret-media">
+          <summary><%= icon "image", size: 13 %> Ver archivo original</summary>
+          <% if media.image? %>
+            <%= image_tag file_media_item_path(media), alt: @memory.display_title, class: "memory-image", loading: "lazy" %>
+          <% elsif media.audio? %>
+            <audio controls preload="metadata" src="<%= file_media_item_path(media) %>"></audio>
+          <% else %>
+            <%= link_to "Descargar #{media.filename}", download_media_item_path(media), class: "btn btn-secondary btn-sm" %>
+          <% end %>
+        </details>
+      <% elsif media.image? %>
+        <%= image_tag file_media_item_path(media), alt: @memory.display_title, class: "memory-image", loading: "lazy" %>
+      <% elsif media.audio? %>
+        <div class="memory-audio">
+          <%= icon "music", size: 26 %>
+          <audio controls preload="metadata" src="<%= file_media_item_path(media) %>"></audio>
+        </div>
+      <% elsif media.video? %>
+        <video class="memory-video" controls preload="metadata" src="<%= file_media_item_path(media) %>"></video>
+      <% else %>
+        <div class="memory-document">
+          <span class="memory-document-icon"><%= icon "file-text", size: 30 %></span>
+          <div>
+            <strong><%= media.filename %></strong>
+            <small><%= media.kind_label %> · <%= media.size_label %></small>
+          </div>
+          <%= link_to "Descargar", download_media_item_path(media), class: "btn btn-secondary btn-sm" %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% if @memory.body.present? %>
+      <div class="memory-body"><%= simple_format(@memory.body) %></div>
+    <% end %>
+
+    <% if @memory.place? || @memory.object? || @memory.event? %>
+      <% if @memory.address.present? || @memory.location_name.present? || @memory.has_location? %>
+        <div class="memory-location-card">
+          <div class="memory-location-head">
+            <span class="memory-location-icon"><%= icon "map-pin", size: 18 %></span>
+            <div>
+              <strong><%= @memory.location_name.presence || "Ubicación" %></strong>
+              <% if @memory.address.present? %><small><%= @memory.address %></small><% end %>
+            </div>
+            <% if @memory.maps_url.present? %>
+              <%= link_to @memory.maps_url, target: "_blank", rel: "noopener", class: "btn btn-ghost btn-xs" do %><%= icon "external-link", size: 13 %> Maps<% end %>
+            <% end %>
+          </div>
+          <% if @memory.has_location? %>
+            <div class="memory-map memory-map--detail"
+                 data-controller="map"
+                 data-map-lat-value="<%= @memory.latitude.to_f %>"
+                 data-map-lng-value="<%= @memory.longitude.to_f %>"
+                 data-map-title="<%= @memory.display_title %>"
+                 aria-label="Mapa de <%= @memory.display_title %>"></div>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% if @transcript.present? %>
+      <details class="media-transcript" open>
+        <summary><%= icon "music", size: 13 %> Transcripción</summary>
+        <div class="media-transcript-text"><%= simple_format(@transcript) %></div>
+      </details>
+    <% end %>
+
+    <%= render "memories/ai_panel", memory: @memory unless @memory.secret? %>
+  </div>
+
+  <aside class="detail-aside">
+    <div class="aside-block">
+      <h3>Detalles</h3>
+      <dl class="meta-list">
+        <div class="meta-row"><dt>Tipo</dt><dd><%= @memory.kind_label %></dd></div>
+        <div class="meta-row"><dt>Origen</dt><dd><%= @memory.source == "telegram" ? "Telegram" : "Web" %></dd></div>
+        <div class="meta-row"><dt>Guardado</dt><dd><%= @memory.created_at.strftime("%-d %b %Y") %></dd></div>
+        <% if @memory.event? && @memory.event_at.present? %>
+          <div class="meta-row"><dt>Fecha</dt><dd><%= @memory.event_at.in_time_zone.strftime("%-d %b %Y") %></dd></div>
+          <div class="meta-row"><dt>Recurrencia</dt><dd><%= @memory.recurrence == "yearly" ? "Cada año" : "Una vez" %></dd></div>
+        <% end %>
+        <% if @memory.secret? %>
+          <div class="meta-row"><dt>Usuario / SSID</dt><dd><%= @memory.secret_username.presence || "—" %></dd></div>
+        <% end %>
+      </dl>
+    </div>
+
+    <% if @memory.event? %>
+      <div class="aside-block">
+        <h3>Avisos</h3>
+        <% if @reminders.any? %>
+          <ul class="memory-reminder-list">
+            <% @reminders.each do |reminder| %>
+              <li class="<%= 'is-sent' if reminder.sent? %>">
+                <span><%= reminder.remind_at.in_time_zone.strftime("%-d %b · %H:%M") %></span>
+                <em><%= reminder.sent? ? "Enviado" : (reminder.overdue? ? "Atrasado" : "Pendiente") %></em>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="text-xs text-faint">Sin avisos. Edita el recuerdo para añadirlos.</p>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="aside-block">
+      <h3>Etiquetas</h3>
+      <div class="detail-tags">
+        <% if @memory.tags_list.any? %>
+          <% @memory.tags_list.each do |tag| %>
+            <span class="tag" style="--tag-color: <%= Tag.color_for(tag) %>"><span><%= tag %></span></span>
+          <% end %>
+        <% else %>
+          <span class="text-xs text-faint">La IA las añadirá al analizarlo.</span>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="aside-block">
+      <h3>Acciones</h3>
+      <div class="flex wrap gap-2">
+        <%= link_to edit_memory_path(@memory), class: "btn btn-secondary btn-xs" do %><%= icon "edit", size: 13 %> Editar<% end %>
+        <% if @memory.maps_url.present? %>
+          <%= link_to @memory.maps_url, target: "_blank", rel: "noopener", class: "btn btn-ghost btn-xs" do %><%= icon "map-pin", size: 13 %> Abrir en Maps<% end %>
+        <% end %>
+      </div>
+    </div>
+  </aside>
+</div>

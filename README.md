@@ -18,6 +18,8 @@ Alexandria está pensada para una sola persona y para funcionar en local o en tu
   - **Bot de Telegram**: envía un enlace y se guarda al instante.
   - **API personal** para Atajos de iOS, scripts o curl.
 - **Multimedia** — envía fotos, PDFs, audios, notas de voz o documentos por Telegram y quedan guardados y clasificados en una galería privada.
+- **Memoria** — notas, objetos («¿dónde está…?»), lugares con mapa, eventos con avisos y una bóveda cifrada para WiFi y contraseñas. Todo separado de la biblioteca.
+- **Guías** — guarda documentos HTML autocontenidos y ábrelos tal cual, con su diseño y su interactividad, en un visor aislado y seguro.
 - **Preguntar a la biblioteca** — un bibliotecario IA responde usando tus enlaces como fuentes y las cita.
 - **Búsqueda instantánea** con paleta de comandos (`⌘K` / `Ctrl+K`).
 - **Etiquetas, categorías, favoritos y archivo** con navegación rápida.
@@ -127,7 +129,9 @@ iOS no permite compartir con webs desde el menú del sistema. Dos opciones:
 3. En **Ajustes → Telegram** copia el comando de vinculación (`/start CÓDIGO`) y envíalo a tu bot. Solo ese chat podrá vincularse; el código se renueva tras el emparejamiento.
 4. A partir de ahí, reenvía cualquier enlace al bot.
 
-También puedes enviar fotos, PDFs, audios o notas de voz: aparecerán en **Multimedia**. Los archivos se guardan en PostgreSQL (hasta 15 MB), así que sobreviven a los redeploys. Las notas de voz y los audios Ogg Opus o WAV se transcriben con **DeepSeek Speech to Text** (máximo 2 minutos y 8 MB) y la transcripción se usa para clasificarlos; fotos y vídeos se clasifican con el caption y el nombre del archivo.
+También puedes enviar fotos, PDFs, audios o notas de voz: aparecerán en **Multimedia** o, si eliges un tipo en los botones, en **Memoria**. Los archivos se guardan en PostgreSQL (hasta 15 MB), así que sobreviven a los redeploys. Las notas de voz y los audios Ogg Opus o WAV se transcriben con **DeepSeek Speech to Text** (máximo 2 minutos y 8 MB) y la transcripción se usa para clasificarlos.
+
+Los archivos `.html` se guardan como **Guías** y se abren en un visor con `sandbox`: conservan su CSS, su JavaScript y sus botones, pero no pueden acceder a tu sesión ni a tus datos. Los secretos se cifran con ActiveRecord Encryption; la clave se deriva de `SECRET_KEY_BASE`, así que **no cambies ese valor** si no quieres perder las contraseñas guardadas.
 
 Alexandria consulta los mensajes con **long polling** cada 10 segundos desde un job recurrente de Solid Queue. No necesitas abrir puertos ni configurar webhooks. Comandos disponibles:
 
@@ -135,7 +139,10 @@ Alexandria consulta los mensajes con **long polling** cada 10 segundos desde un 
 /buscar <tema>   busca en tu biblioteca
 /ultimos         últimos enlaces guardados
 /aleatorio       una lectura pendiente
+/recordar <algo> guarda una nota en Memoria
 /help            ayuda
+
+Al enviar una foto, un audio o un PDF, el bot pregunta con botones si es una nota, un evento, un lugar, un objeto o un secreto. También acepta mensajes de ubicación de Telegram para los lugares y muestra recordatorios de los eventos por este mismo chat.
 ```
 
 Si prefieres webhook, existe `POST /telegram/webhook` protegido por `TELEGRAM_WEBHOOK_SECRET`; en ese caso desactiva el job de polling o borra el webhook con `deleteWebhook`.

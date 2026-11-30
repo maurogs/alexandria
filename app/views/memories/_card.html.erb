@@ -1,0 +1,58 @@
+<article id="<%= dom_id(memory) %>" class="memory-card memory-card--<%= memory.kind %>">
+  <div class="memory-card-head">
+    <span class="memory-kind-chip">
+      <%= icon memory_kind_icon(memory.kind), size: 13 %>
+      <span><%= memory.kind_label %></span>
+    </span>
+
+    <% if memory.event? && memory.next_occurrence_at.present? %>
+      <% day, month = memory_date_badge(memory) %>
+      <span class="memory-date-badge" aria-label="<%= memory.date_label %>">
+        <b><%= day %></b><span><%= month %></span>
+      </span>
+    <% end %>
+
+    <span class="memory-card-ago"><%= relative_saved(memory.created_at) %></span>
+  </div>
+
+  <%= link_to memory.display_title, memory_path(memory), class: "memory-card-title" %>
+
+  <% if memory.event? %>
+    <p class="memory-card-line"><%= icon "calendar", size: 12 %><%= memory.date_label || "Sin fecha" %><% if memory.recurrence == "yearly" %> · cada año<% end %></p>
+    <% if memory.location_name.present? %>
+      <p class="memory-card-line"><%= icon "map-pin", size: 12 %><%= memory.location_name %></p>
+    <% end %>
+  <% elsif memory.place? %>
+    <p class="memory-card-line"><%= icon "map-pin", size: 12 %><%= memory.address.presence || memory.location_name.presence || "Sin dirección" %></p>
+  <% elsif memory.object? %>
+    <p class="memory-card-line"><%= icon "box", size: 12 %>Dónde: <%= memory.location_name.presence || "sin indicar" %></p>
+  <% elsif memory.secret? %>
+    <div class="memory-secret-preview">
+      <span class="memory-secret-dots">••••••••••</span>
+      <span><%= memory.secret_username.presence || "Guardado cifrado" %></span>
+    </div>
+  <% end %>
+
+  <% if !memory.secret? && (memory.body.present? || memory.ai_summary.present?) %>
+    <p class="memory-card-excerpt"><%= memory.ai_summary.presence || memory.body.to_s.squish.truncate(150) %></p>
+  <% end %>
+
+  <div class="memory-card-foot">
+    <div class="link-card-tags">
+      <% unless memory.secret? %>
+        <% memory.tags_list.first(2).each do |tag| %>
+          <span class="tag" style="--tag-color: <%= Tag.color_for(tag) %>"><span><%= tag %></span></span>
+        <% end %>
+      <% end %>
+    </div>
+    <span class="memory-card-meta">
+      <% if memory.event? && memory.memory_reminders.pending.exists? %>
+        <%= icon "bell", size: 11 %> Aviso
+      <% elsif memory.media_item.present? %>
+        <%= icon "image", size: 11 %> Archivo
+      <% elsif memory.secret? %>
+        <%= icon "lock", size: 11 %> Cifrado
+      <% end %>
+    </span>
+  </div>
+</article>

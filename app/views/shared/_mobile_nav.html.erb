@@ -1,4 +1,4 @@
-<nav class="mobile-nav" aria-label="Navegación móvil">
+<nav class="mobile-nav" aria-label="Navegación móvil" data-controller="sheet">
   <%= link_to root_path, class: "mobile-nav-item #{'is-active' if active_nav?(:home)}" do %>
     <%= icon "compass", size: 21 %><span>Inicio</span>
   <% end %>
@@ -8,10 +8,28 @@
   <a href="<%= quick_add_path %>" class="mobile-fab" aria-label="Guardar enlace">
     <%= icon "plus", size: 24 %>
   </a>
-  <%= link_to ask_path, class: "mobile-nav-item #{'is-active' if active_nav?(:ask)}" do %>
-    <%= icon "sparkles", size: 21 %><span>Preguntar</span>
+  <%= link_to memories_path, class: "mobile-nav-item #{'is-active' if active_nav?(:memories)}" do %>
+    <%= icon "bell", size: 21 %><span>Memoria</span>
   <% end %>
-  <%= link_to media_items_path, class: "mobile-nav-item #{'is-active' if active_nav?(:media)}" do %>
-    <%= icon "image", size: 21 %><span>Media</span>
-  <% end %>
+  <button type="button" class="mobile-nav-item" data-action="sheet#open" aria-haspopup="dialog" aria-label="Más secciones">
+    <%= icon "more-horizontal", size: 21 %><span>Más</span>
+  </button>
+
+  <div class="mobile-sheet" data-sheet-target="panel" hidden>
+    <div class="mobile-sheet-backdrop" data-action="sheet#close"></div>
+    <div class="mobile-sheet-panel" role="dialog" aria-modal="true" aria-label="Más secciones">
+      <div class="mobile-sheet-head">
+        <strong>Más</strong>
+        <button type="button" class="mobile-sheet-close" data-action="sheet#close" aria-label="Cerrar"><%= icon "x", size: 18 %></button>
+      </div>
+      <div class="mobile-sheet-grid">
+        <a href="<%= ask_path %>" class="mobile-sheet-item"><%= icon "sparkles", size: 20 %><span>Preguntar</span></a>
+        <a href="<%= media_items_path %>" class="mobile-sheet-item"><%= icon "image", size: 20 %><span>Multimedia</span></a>
+        <a href="<%= guides_path %>" class="mobile-sheet-item"><%= icon "file-code", size: 20 %><span>Guías</span></a>
+        <a href="<%= tags_path %>" class="mobile-sheet-item"><%= icon "tag", size: 20 %><span>Etiquetas</span></a>
+        <a href="<%= new_import_path %>" class="mobile-sheet-item"><%= icon "upload", size: 20 %><span>Importar</span></a>
+        <a href="<%= settings_path %>" class="mobile-sheet-item"><%= icon "settings", size: 20 %><span>Ajustes</span></a>
+      </div>
+    </div>
+  </div>
 </nav>

@@ -40,6 +40,14 @@
       <%= icon "image" %><span>Multimedia</span>
       <% if sidebar_counts[:media].positive? %><em class="nav-count"><%= sidebar_counts[:media] %></em><% end %>
     <% end %>
+    <%= link_to memories_path, class: nav_class(:memories) do %>
+      <%= icon "bell" %><span>Memoria</span>
+      <% if sidebar_counts[:memories].positive? %><em class="nav-count"><%= sidebar_counts[:memories] %></em><% end %>
+    <% end %>
+    <%= link_to guides_path, class: nav_class(:guides) do %>
+      <%= icon "file-code" %><span>Guías</span>
+      <% if sidebar_counts[:guides].positive? %><em class="nav-count"><%= sidebar_counts[:guides] %></em><% end %>
+    <% end %>
     <%= link_to tags_path, class: nav_class(:tags) do %>
       <%= icon "tag" %><span>Etiquetas</span>
       <% if sidebar_counts[:tags].positive? %><em class="nav-count"><%= sidebar_counts[:tags] %></em><% end %>

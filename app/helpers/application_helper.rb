@@ -15,7 +15,9 @@ module ApplicationHelper
       favorites: current_user.links.favorites.active.count,
       archived: current_user.links.archived.count,
       tags: current_user.tags.count,
-      media: current_user.media_items.count
+      media: current_user.media_items.in_gallery.count,
+      guides: current_user.guides.count,
+      memories: current_user.memories.active.count
     }
   end
 
@@ -33,6 +35,8 @@ module ApplicationHelper
     when :collections then controller_name == "collections"
     when :tags then controller_name == "tags"
     when :media then controller_name == "media_items"
+    when :guides then controller_name == "guides"
+    when :memories then controller_name == "memories"
     when :imports then controller_name == "imports"
     when :ask then controller_name == "ask"
     when :settings then controller_name == "settings"

@@ -1,0 +1,13 @@
+<% content_for :title, "Editar recuerdo" %>
+<% content_for :kicker, "Memoria" %>
+<% content_for :page_heading, "Editar recuerdo" %>
+
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><%= @memory.kind_label %></p>
+    <h1 class="page-title">Editar recuerdo</h1>
+    <p class="subtitle">Cambia el tipo, la fecha, la ubicación o los avisos.</p>
+  </div>
+</div>
+
+<%= render "form" %>

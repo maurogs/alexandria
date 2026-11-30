@@ -45,8 +45,8 @@ module Telegram
       def start_reply
         [
           "<b>Alexandria</b> conectada.",
-          "Envíame un enlace, una foto, un PDF, un audio o una nota de voz y lo guardaré.",
-          "Lo clasificaré con IA y lo tendré listo en tu biblioteca y en Multimedia.",
+          "Envíame un enlace, una foto, un PDF, un audio, una nota de voz o un HTML y lo guardaré.",
+          "Lo clasificaré con IA y lo tendré listo en tu biblioteca, en Memoria, en Multimedia o en Guías.",
           "",
           "También puedes usar /buscar &lt;tema&gt;, /ultimos o /aleatorio."
         ].join("\n")
@@ -57,6 +57,7 @@ module Telegram
           "<b>Cómo usar Alexandria</b>",
           "• Envía una URL y la guardo al instante.",
           "• Envía fotos, PDFs, audios o notas de voz y aparecerán en Multimedia.",
+          "• Envía un archivo .html y se abrirá en Guías tal cual.",
           "• /buscar diseño genera una búsqueda en tu biblioteca.",
           "• /ultimos muestra los últimos enlaces guardados.",
           "• /aleatorio te propone algo pendiente de leer."

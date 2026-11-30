@@ -1,0 +1,177 @@
+<%= form_with model: @memory, class: "memory-form", multipart: true, data: { controller: "memory-form" } do |form| %>
+  <%= form.hidden_field :kind, data: { memory_form_target: "kind" } %>
+
+  <% if @memory.errors.any? %>
+    <div class="form-errors">
+      <strong>No he podido guardarlo:</strong>
+      <ul><% @memory.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
+    </div>
+  <% end %>
+
+  <div class="memory-kinds" role="group" aria-label="Tipo de recuerdo">
+    <% { "note" => "Nota", "event" => "Evento", "place" => "Lugar", "object" => "Objeto", "secret" => "Secreto" }.each do |kind, label| %>
+      <button type="button"
+              class="memory-kind-button <%= 'is-active' if @memory.kind == kind %>"
+              data-memory-form-target="kindButton"
+              data-kind="<%= kind %>"
+              data-action="memory-form#pick"
+              aria-pressed="<%= @memory.kind == kind %>">
+        <%= icon memory_kind_icon(kind), size: 18 %>
+        <span><%= label %></span>
+      </button>
+    <% end %>
+  </div>
+
+  <section class="memory-form-section" data-memory-form-target="section" data-kind="all">
+    <div class="field">
+      <%= form.label :title, "Título" %>
+      <%= form.text_field :title, class: "input", maxlength: 160, placeholder: "Una frase para encontrarlo después" %>
+    </div>
+
+    <div class="field">
+      <%= form.label :body, "Nota o descripción" %>
+      <%= form.text_area :body, class: "textarea", rows: 5, placeholder: "Los detalles que no quieres olvidar…" %>
+    </div>
+
+    <div class="field">
+      <%= form.label :tags_text, "Etiquetas" %>
+      <%= form.text_field :tags_text, class: "input", placeholder: "wifi, casa, importante" %>
+      <p class="hint">Separadas por comas. La IA también propondrá las suyas.</p>
+    </div>
+  </section>
+
+  <section class="memory-form-section" data-memory-form-target="section" data-kind="event">
+    <div class="form-grid">
+      <div class="field">
+        <%= form.label :event_at, "Fecha y hora" %>
+        <%= form.datetime_local_field :event_at, value: @memory.event_at&.in_time_zone&.strftime("%Y-%m-%dT%H:%M"), class: "input" %>
+      </div>
+      <div class="field">
+        <%= form.label :recurrence, "Recurrencia" %>
+        <%= form.select :recurrence, [ [ "Una vez", "none" ], [ "Cada año", "yearly" ] ], {}, class: "select" %>
+      </div>
+    </div>
+
+    <label class="memory-check">
+      <%= form.check_box :all_day %>
+      <span>Todo el día</span>
+    </label>
+
+    <div class="form-grid">
+      <div class="field">
+        <%= form.label :location_name, "Lugar", for: "event_location_name" %>
+        <%= form.text_field :location_name, id: "event_location_name", class: "input", placeholder: "Sala, recinto, ciudad…" %>
+      </div>
+      <div class="field">
+        <%= form.label :address, "Dirección", for: "event_address" %>
+        <%= form.text_field :address, id: "event_address", class: "input", placeholder: "Calle y número (opcional)" %>
+      </div>
+    </div>
+
+    <div class="field" data-controller="geolocate">
+      <span class="label">Coordenadas</span>
+      <div class="form-grid form-grid--coords">
+        <input type="number" step="0.000001" name="memory[latitude]" id="event_latitude" value="<%= @memory.latitude %>" class="input" placeholder="Latitud" data-geolocate-target="lat">
+        <input type="number" step="0.000001" name="memory[longitude]" id="event_longitude" value="<%= @memory.longitude %>" class="input" placeholder="Longitud" data-geolocate-target="lng">
+        <button type="button" class="btn btn-secondary btn-sm" data-action="geolocate#use"><%= icon "map-pin", size: 14 %> Usar mi ubicación</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="label">Avisos</span>
+      <input type="hidden" name="memory[reminder_offsets][]" value="">
+      <label class="memory-check">
+        <input type="checkbox" name="memory[reminder_offsets][]" value="-1440" <%= "checked" if @memory.reminder_offsets.include?(-1440) %>>
+        <span>1 día antes, a las 09:00</span>
+      </label>
+      <label class="memory-check">
+        <input type="checkbox" name="memory[reminder_offsets][]" value="-60" <%= "checked" if @memory.reminder_offsets.include?(-60) %>>
+        <span>1 hora antes</span>
+      </label>
+      <p class="hint">Se envían por Telegram. Desmarca los dos para no recibir avisos.</p>
+    </div>
+  </section>
+
+  <section class="memory-form-section" data-memory-form-target="section" data-kind="place">
+    <div class="form-grid">
+      <div class="field">
+        <%= form.label :location_name, "Nombre del lugar", for: "place_location_name" %>
+        <%= form.text_field :location_name, id: "place_location_name", class: "input", placeholder: "Restaurante, cafetería, tienda…" %>
+      </div>
+      <div class="field">
+        <%= form.label :address, "Dirección", for: "place_address" %>
+        <%= form.text_field :address, id: "place_address", class: "input", placeholder: "Calle y número" %>
+      </div>
+    </div>
+
+    <div class="field" data-controller="geolocate">
+      <span class="label">Coordenadas</span>
+      <div class="form-grid form-grid--coords">
+        <input type="number" step="0.000001" name="memory[latitude]" id="place_latitude" value="<%= @memory.latitude %>" class="input" placeholder="Latitud" data-geolocate-target="lat">
+        <input type="number" step="0.000001" name="memory[longitude]" id="place_longitude" value="<%= @memory.longitude %>" class="input" placeholder="Longitud" data-geolocate-target="lng">
+        <button type="button" class="btn btn-secondary btn-sm" data-action="geolocate#use"><%= icon "map-pin", size: 14 %> Usar mi ubicación</button>
+      </div>
+      <p class="hint">Si escribes una dirección, la situaré en el mapa automáticamente.</p>
+    </div>
+  </section>
+
+  <section class="memory-form-section" data-memory-form-target="section" data-kind="object">
+    <div class="field">
+      <%= form.label :location_name, "¿Dónde está?", for: "object_location_name" %>
+      <%= form.text_field :location_name, id: "object_location_name", class: "input", placeholder: "Cajón del mueble del salón, caja azul del armario…" %>
+      <p class="hint">Así podrás preguntar «¿dónde está…?» y encontrarlo.</p>
+    </div>
+  </section>
+
+  <section class="memory-form-section" data-memory-form-target="section" data-kind="secret">
+    <div class="security-note">
+      <%= icon "lock", size: 16 %>
+      <p>Este contenido se guarda cifrado y no se envía a la IA ni aparece en la búsqueda normal.</p>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <%= form.label :secret_label, "Etiqueta" %>
+        <%= form.text_field :secret_label, class: "input", placeholder: "WiFi de casa" %>
+      </div>
+      <div class="field">
+        <%= form.label :secret_username, "Usuario / SSID" %>
+        <%= form.text_field :secret_username, class: "input", placeholder: "MiRed_5G" %>
+      </div>
+    </div>
+
+    <div class="field">
+      <%= form.label :secret, "Contraseña o código" %>
+      <%= form.password_field :secret, class: "input", autocomplete: "new-password",
+            placeholder: @memory.persisted? && @memory.secret.present? ? "•••••••• (guardada, déjalo vacío para mantenerla)" : "" %>
+      <p class="hint">Se guarda cifrada. Solo se muestra cuando pulsas «Ver».</p>
+    </div>
+
+    <label class="memory-check">
+      <input type="checkbox" name="memory[allow_ai]" value="1" <%= "checked" if @memory.metadata.to_h["allow_ai"].present? %>>
+      <span>Leer el texto de la foto con OCR (se envía a DeepSeek)</span>
+    </label>
+    <p class="hint">Si lo dejas desmarcado, la imagen no se envía a la IA.</p>
+  </section>
+
+  <section class="memory-form-section" data-memory-form-target="section" data-kind="all">
+    <div class="field">
+      <span class="label">Archivo adjunto</span>
+      <% if @memory.media_item.present? %>
+        <div class="memory-file-current">
+          <span><%= icon "file-text", size: 15 %> <%= @memory.media_item.filename %> · <%= @memory.media_item.size_label %></span>
+          <label class="memory-check"><input type="checkbox" name="remove_media" value="1"> <span>Quitar archivo</span></label>
+        </div>
+      <% end %>
+      <%= file_field_tag :file, accept: "image/*,audio/*,application/pdf,video/*", class: "input" %>
+      <p class="hint">Opcional. También puedes enviarlo al bot de Telegram y elegir el tipo allí. Máximo <%= MediaItem::MAX_BYTES / 1.megabyte %> MB.</p>
+    </div>
+  </section>
+
+  <div class="settings-actions">
+    <%= link_to "Cancelar", @memory.persisted? ? memory_path(@memory) : memories_path, class: "btn btn-ghost btn-sm" %>
+    <button type="submit" class="btn btn-primary">
+      <%= icon "check", size: 15 %> <%= @memory.persisted? ? "Guardar cambios" : "Guardar recuerdo" %>
+    </button>
+  </div>
+<% end %>

@@ -19,11 +19,19 @@ class TelegramClient
   end
 
   def get_updates(offset: 0, timeout: 0, limit: 20)
-    call("getUpdates", offset: offset, timeout: timeout, limit: limit, allowed_updates: [ "message" ])
+    call("getUpdates", offset: offset, timeout: timeout, limit: limit, allowed_updates: [ "message", "callback_query" ])
   end
 
-  def send_message(chat_id, text, parse_mode: "HTML")
-    call("sendMessage", chat_id: chat_id, text: text, parse_mode: parse_mode, disable_web_page_preview: true)
+  def send_message(chat_id, text, parse_mode: "HTML", reply_markup: nil)
+    params = { chat_id: chat_id, text: text, parse_mode: parse_mode, disable_web_page_preview: true }
+    params[:reply_markup] = reply_markup if reply_markup.present?
+    call("sendMessage", **params)
+  end
+
+  def answer_callback_query(callback_query_id, text: nil)
+    params = { callback_query_id: callback_query_id }
+    params[:text] = text if text.present?
+    call("answerCallbackQuery", **params)
   end
 
   def get_file(file_id)

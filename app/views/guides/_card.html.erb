@@ -1,0 +1,31 @@
+<article id="<%= dom_id(guide) %>" class="guide-card">
+  <%= link_to guide_path(guide), class: "guide-card-preview", aria: { label: guide.display_title } do %>
+    <span class="guide-card-glow"></span>
+    <span class="guide-card-icon"><%= icon "file-code", size: 30 %></span>
+    <span class="guide-card-format">HTML</span>
+  <% end %>
+
+  <div class="guide-card-body">
+    <div class="guide-card-meta">
+      <span>Guía</span><span class="sep"></span><span><%= relative_saved(guide.created_at) %></span>
+    </div>
+
+    <%= link_to guide.display_title, guide_path(guide), class: "guide-card-title" %>
+    <p class="guide-card-excerpt"><%= guide.excerpt(limit: 150) %></p>
+
+    <div class="guide-card-foot">
+      <div class="link-card-tags">
+        <% guide.tags_list.first(2).each do |tag| %>
+          <span class="tag" style="--tag-color: <%= Tag.color_for(tag) %>"><span><%= tag %></span></span>
+        <% end %>
+      </div>
+      <span class="link-card-stats"><%= icon "clock", size: 11 %><%= guide.size_label %></span>
+    </div>
+
+    <% if guide.ai_status.in?(%w[pending processing]) %>
+      <span class="card-ai-state"><span class="pulse-dot"></span> Preparando resumen…</span>
+    <% elsif guide.ai_status == "failed" %>
+      <span class="card-ai-state is-failed"><%= icon "alert", size: 11 %> Sin resumen</span>
+    <% end %>
+  </div>
+</article>

@@ -4,6 +4,7 @@ class MediaItem < ApplicationRecord
   MAX_BYTES = 15.megabytes
 
   belongs_to :user
+  belongs_to :memory, optional: true
 
   enum :kind, KINDS.index_with(&:itself), default: :document, validate: true
   enum :ai_status, AI_STATUSES.index_with(&:itself), default: :pending, validate: true
@@ -15,6 +16,7 @@ class MediaItem < ApplicationRecord
   validate :file_size_within_limit
 
   scope :recent, -> { order(created_at: :desc) }
+  scope :in_gallery, -> { where(memory_id: nil) }
   scope :with_ai, -> { where(ai_status: "completed") }
 
   def self.search(query)

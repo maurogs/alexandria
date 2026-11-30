@@ -3,7 +3,7 @@
     <div class="palette-search">
       <%= icon "search", size: 20, class_name: "palette-search-icon" %>
       <input type="text" data-palette-target="input" data-action="input->palette#search keydown->palette#keydown"
-             placeholder="Busca enlaces, etiquetas, categorías…" autocomplete="off" spellcheck="false"
+             placeholder="Busca enlaces, memoria y guías…" autocomplete="off" spellcheck="false"
              aria-label="Buscar en tu biblioteca">
       <button type="button" class="palette-close" data-action="palette#close" aria-label="Cerrar búsqueda"><%= icon "x", size: 17 %></button>
     </div>
@@ -19,6 +19,11 @@
         <a class="palette-item" href="<%= ask_path %>" role="option">
           <span class="palette-item-icon"><%= icon "sparkles", size: 18 %></span>
           <span class="palette-item-body"><strong>Preguntar a la biblioteca</strong><small>Encuentra ideas en todo lo que has guardado</small></span>
+          <%= icon "chevron-right", size: 16 %>
+        </a>
+        <a class="palette-item" href="<%= new_memory_path %>" role="option">
+          <span class="palette-item-icon"><%= icon "bell", size: 18 %></span>
+          <span class="palette-item-body"><strong>Crear un recuerdo</strong><small>Nota, evento, lugar, objeto o secreto</small></span>
           <%= icon "chevron-right", size: 16 %>
         </a>
         <a class="palette-item" href="<%= inbox_path %>" role="option">

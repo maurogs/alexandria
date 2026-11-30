@@ -10,11 +10,32 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_201452) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_120300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
   enable_extension "unaccent"
+
+  create_table "guides", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "title"
+    t.string "filename"
+    t.string "content_type", default: "text/html", null: false
+    t.bigint "byte_size", default: 0, null: false
+    t.binary "file_data", null: false
+    t.text "summary"
+    t.text "text_content"
+    t.jsonb "tags", default: [], null: false
+    t.string "ai_status", default: "pending", null: false
+    t.text "ai_error"
+    t.datetime "ai_processed_at"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "ai_status"], name: "index_guides_on_user_id_and_ai_status"
+    t.index ["user_id", "created_at"], name: "index_guides_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_guides_on_user_id"
+  end
 
   create_table "links", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -81,10 +102,55 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_201452) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.text "transcript"
+    t.bigint "memory_id"
+    t.index ["memory_id"], name: "index_media_items_on_memory_id"
     t.index ["user_id", "ai_status"], name: "index_media_items_on_user_id_and_ai_status"
     t.index ["user_id", "created_at"], name: "index_media_items_on_user_id_and_created_at"
     t.index ["user_id", "kind"], name: "index_media_items_on_user_id_and_kind"
     t.index ["user_id"], name: "index_media_items_on_user_id"
+  end
+
+  create_table "memories", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "kind", default: "note", null: false
+    t.string "status", default: "active", null: false
+    t.string "title"
+    t.text "body"
+    t.datetime "event_at"
+    t.datetime "next_occurrence_at"
+    t.boolean "all_day", default: false, null: false
+    t.string "recurrence", default: "none", null: false
+    t.string "location_name"
+    t.string "address"
+    t.decimal "latitude", precision: 10, scale: 6
+    t.decimal "longitude", precision: 10, scale: 6
+    t.string "secret_label"
+    t.string "secret_username"
+    t.text "secret"
+    t.jsonb "tags", default: [], null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.string "source", default: "web", null: false
+    t.string "ai_status", default: "pending", null: false
+    t.text "ai_error"
+    t.datetime "ai_processed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "event_at"], name: "index_memories_on_user_id_and_event_at"
+    t.index ["user_id", "kind"], name: "index_memories_on_user_id_and_kind"
+    t.index ["user_id", "next_occurrence_at"], name: "index_memories_on_user_id_and_next_occurrence_at"
+    t.index ["user_id", "status"], name: "index_memories_on_user_id_and_status"
+    t.index ["user_id"], name: "index_memories_on_user_id"
+  end
+
+  create_table "memory_reminders", force: :cascade do |t|
+    t.bigint "memory_id", null: false
+    t.datetime "remind_at", null: false
+    t.datetime "sent_at"
+    t.string "channel", default: "telegram", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["memory_id"], name: "index_memory_reminders_on_memory_id"
+    t.index ["remind_at", "sent_at"], name: "index_memory_reminders_on_remind_at_and_sent_at"
   end
 
   create_table "queries", force: :cascade do |t|
@@ -318,8 +384,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_201452) do
     t.index ["telegram_pairing_code"], name: "index_users_on_telegram_pairing_code", unique: true
   end
 
+  add_foreign_key "guides", "users"
   add_foreign_key "links", "users"
+  add_foreign_key "media_items", "memories"
   add_foreign_key "media_items", "users"
+  add_foreign_key "memories", "users"
+  add_foreign_key "memory_reminders", "memories"
   add_foreign_key "queries", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade

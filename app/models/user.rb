@@ -5,6 +5,8 @@ class User < ApplicationRecord
   has_many :tags, dependent: :destroy
   has_many :queries, dependent: :destroy
   has_many :media_items, dependent: :destroy
+  has_many :memories, dependent: :destroy
+  has_many :guides, dependent: :destroy
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :name, with: ->(name) { name.to_s.strip.presence }

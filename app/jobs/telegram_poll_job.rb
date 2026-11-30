@@ -21,6 +21,15 @@ class TelegramPollJob < ApplicationJob
       return if updates.blank?
 
       updates.each do |update|
+        if (callback = update["callback_query"])
+          update_offset(user, update["update_id"])
+          chat_id = callback.dig("message", "chat", "id").to_s
+          next unless chat_id == user.telegram_chat_id
+
+          Telegram::MemoryFlow.handle_callback(user, callback, client: client)
+          next
+        end
+
         message = update["message"]
         update_offset(user, update["update_id"])
         next if message.blank?
@@ -42,6 +51,9 @@ class TelegramPollJob < ApplicationJob
         end
 
         next unless chat_id == user.telegram_chat_id
+
+        handled = Telegram::MemoryFlow.handle_message(user, message, client: client, chat_id: chat_id)
+        next if handled
 
         reply = Telegram::MediaHandler.call(user, message, client: client)
         reply ||= Telegram::MessageHandler.call(user, text, chat_id: chat_id) if text.present?

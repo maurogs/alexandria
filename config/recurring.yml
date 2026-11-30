@@ -2,6 +2,15 @@ development:
   telegram_poll:
     class: TelegramPollJob
     schedule: every 10 seconds
+  memory_reminders:
+    class: MemoryReminderJob
+    schedule: every minute
+  memory_rollover:
+    class: MemoryRolloverJob
+    schedule: every day at 03:30
+  memory_draft_cleanup:
+    class: MemoryDraftCleanupJob
+    schedule: every hour at minute 23
 
 production:
   clear_solid_queue_finished_jobs:
@@ -10,3 +19,12 @@ production:
   telegram_poll:
     class: TelegramPollJob
     schedule: every 10 seconds
+  memory_reminders:
+    class: MemoryReminderJob
+    schedule: every minute
+  memory_rollover:
+    class: MemoryRolloverJob
+    schedule: every day at 03:30
+  memory_draft_cleanup:
+    class: MemoryDraftCleanupJob
+    schedule: every hour at minute 23
