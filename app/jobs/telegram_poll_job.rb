@@ -26,7 +26,6 @@ class TelegramPollJob < ApplicationJob
 
         chat_id = message.dig("chat", "id").to_s
         text = message["text"].to_s
-        next if text.blank?
 
         if user.telegram_chat_id.blank?
           if text.start_with?("/start")
