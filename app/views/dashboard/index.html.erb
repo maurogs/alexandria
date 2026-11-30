@@ -18,7 +18,7 @@
 
   <%= form_with url: quick_add_path, method: :post, class: "capture-form", data: { controller: "paste" } do %>
     <%= icon "link", size: 18 %>
-    <%= text_field_tag :url, nil, placeholder: "Pega una URL y pulsa Intro…", autocomplete: "off", spellcheck: "false",
+    <%= text_field_tag :url, nil, placeholder: "Pega una URL…", autocomplete: "off", spellcheck: "false",
           aria: { label: "URL para guardar" },
           data: { paste_target: "input", action: "input->paste#toggle" } %>
     <%= button_tag type: :button, class: "btn btn-ghost btn-sm capture-paste",
