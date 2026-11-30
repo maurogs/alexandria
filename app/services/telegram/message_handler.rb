@@ -56,8 +56,9 @@ module Telegram
         [
           "<b>Cómo usar Alexandria</b>",
           "• Envía una URL y la guardo al instante.",
-          "• Envía fotos, PDFs, audios o notas de voz y aparecerán en Multimedia.",
+          "• Envía fotos, PDFs, audios o notas de voz y elige con los botones si van a Memoria o a Multimedia.",
           "• Envía un archivo .html y se abrirá en Guías tal cual.",
+          "• /recordar comprar pan guarda una nota en Memoria.",
           "• /buscar diseño genera una búsqueda en tu biblioteca.",
           "• /ultimos muestra los últimos enlaces guardados.",
           "• /aleatorio te propone algo pendiente de leer."
