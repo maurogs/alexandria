@@ -2522,3 +2522,18 @@ button.popover-item { font: inherit; cursor: pointer; }
   font-size: 12px;
   color: var(--faint);
 }
+
+/* 28. Pegar desde el portapapeles ----------------------------------------- */
+[hidden] { display: none !important; }
+.capture-paste,
+.big-capture-paste { flex: none; }
+
+@media (max-width: 760px) {
+  .capture-form .capture-paste { width: auto; padding: 0 10px; }
+  .capture-form .capture-paste span { display: inline; }
+}
+
+@media (max-width: 560px) {
+  .big-capture-input .btn-primary { width: 44px; padding: 0; justify-content: center; }
+  .big-capture-input .btn-primary span { display: none; }
+}

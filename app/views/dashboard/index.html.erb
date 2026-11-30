@@ -16,9 +16,16 @@
     <% end %>
   </p>
 
-  <%= form_with url: quick_add_path, method: :post, class: "capture-form" do %>
+  <%= form_with url: quick_add_path, method: :post, class: "capture-form", data: { controller: "paste" } do %>
     <%= icon "link", size: 18 %>
-    <%= text_field_tag :url, nil, placeholder: "Pega una URL y pulsa Intro…", autocomplete: "off", spellcheck: "false", aria: { label: "URL para guardar" } %>
+    <%= text_field_tag :url, nil, placeholder: "Pega una URL y pulsa Intro…", autocomplete: "off", spellcheck: "false",
+          aria: { label: "URL para guardar" },
+          data: { paste_target: "input", action: "input->paste#toggle" } %>
+    <%= button_tag type: :button, class: "btn btn-ghost btn-sm capture-paste",
+          title: "Pegar del portapapeles", aria: { label: "Pegar del portapapeles" },
+          data: { paste_target: "button", action: "paste#paste" } do %>
+      <%= icon "clipboard", size: 15 %><span>Pegar</span>
+    <% end %>
     <%= button_tag type: :submit, class: "btn btn-primary btn-sm" do %>
       <%= icon "plus", size: 15 %><span>Guardar</span>
     <% end %>

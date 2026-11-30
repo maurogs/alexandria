@@ -11,10 +11,17 @@
     </p>
 
     <%= form_with url: quick_add_path, method: :post, class: "big-capture-form" do %>
-      <div class="big-capture-input">
+      <div class="big-capture-input" data-controller="paste">
         <%= icon "link", size: 18 %>
-        <%= text_field_tag :url, @url, placeholder: "https://…", autocomplete: "url", autofocus: true, aria: { label: "URL del enlace" } %>
-        <button type="submit" class="btn btn-primary"><%= icon "plus", size: 16 %> Guardar</button>
+        <%= text_field_tag :url, @url, placeholder: "https://…", autocomplete: "url", autofocus: true,
+              aria: { label: "URL del enlace" },
+              data: { paste_target: "input", action: "input->paste#toggle" } %>
+        <button type="button" class="btn btn-secondary btn-sm big-capture-paste"
+                title="Pegar del portapapeles" aria-label="Pegar del portapapeles"
+                data-paste-target="button" data-action="paste#paste">
+          <%= icon "clipboard", size: 15 %><span>Pegar</span>
+        </button>
+        <button type="submit" class="btn btn-primary" aria-label="Guardar enlace"><%= icon "plus", size: 16 %><span>Guardar</span></button>
       </div>
       <% if flash[:alert].present? %>
         <p class="text-sm" style="color: var(--red)"><%= flash[:alert] %></p>
