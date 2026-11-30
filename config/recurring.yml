@@ -1,7 +1,7 @@
 development:
   telegram_poll:
     class: TelegramPollJob
-    schedule: every 30 seconds
+    schedule: every 10 seconds
 
 production:
   clear_solid_queue_finished_jobs:
@@ -9,4 +9,4 @@ production:
     schedule: every hour at minute 12
   telegram_poll:
     class: TelegramPollJob
-    schedule: every 30 seconds
+    schedule: every 10 seconds

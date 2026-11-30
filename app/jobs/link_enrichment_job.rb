@@ -1,6 +1,10 @@
 class LinkEnrichmentJob < ApplicationJob
   queue_as :default
 
+  # Leave at least one worker thread free so Telegram polling never waits
+  # behind long AI calls.
+  limits_concurrency to: 2, key: "ai_enrichment", group: "ai_enrichment", duration: 10.minutes
+
   retry_on DeepSeekClient::Error, wait: 20.seconds, attempts: 2
   discard_on ActiveJob::DeserializationError
 

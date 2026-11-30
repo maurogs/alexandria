@@ -129,7 +129,7 @@ iOS no permite compartir con webs desde el menú del sistema. Dos opciones:
 
 También puedes enviar fotos, PDFs, audios o notas de voz: aparecerán en **Multimedia**. Los archivos se guardan en PostgreSQL (hasta 15 MB), así que sobreviven a los redeploys. Las notas de voz y los audios Ogg Opus o WAV se transcriben con **DeepSeek Speech to Text** (máximo 2 minutos y 8 MB) y la transcripción se usa para clasificarlos; fotos y vídeos se clasifican con el caption y el nombre del archivo.
 
-Alexandria consulta los mensajes con **long polling** cada 30 segundos desde un job recurrente de Solid Queue. No necesitas abrir puertos ni configurar webhooks. Comandos disponibles:
+Alexandria consulta los mensajes con **long polling** cada 10 segundos desde un job recurrente de Solid Queue. No necesitas abrir puertos ni configurar webhooks. Comandos disponibles:
 
 ```
 /buscar <tema>   busca en tu biblioteca

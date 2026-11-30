@@ -1,5 +1,6 @@
 class TelegramPollJob < ApplicationJob
   queue_as :default
+  queue_with_priority(-10)
 
   limits_concurrency to: 1, key: "telegram_poll", duration: 2.minutes
 
