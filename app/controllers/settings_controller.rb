@@ -2,6 +2,7 @@ class SettingsController < ApplicationController
   def show
     @link_count = current_user.links.count
     @ai_pending = current_user.links.where(ai_status: %w[pending failed]).count
+    @media_count = current_user.media_items.count
   end
 
   def update

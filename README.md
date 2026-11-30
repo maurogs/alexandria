@@ -17,6 +17,7 @@ Alexandria está pensada para una sola persona y para funcionar en local o en tu
   - PWA instalable con **menú Compartir → Alexandria** en Android.
   - **Bot de Telegram**: envía un enlace y se guarda al instante.
   - **API personal** para Atajos de iOS, scripts o curl.
+- **Multimedia** — envía fotos, PDFs, audios, notas de voz o documentos por Telegram y quedan guardados y clasificados en una galería privada.
 - **Preguntar a la biblioteca** — un bibliotecario IA responde usando tus enlaces como fuentes y las cita.
 - **Búsqueda instantánea** con paleta de comandos (`⌘K` / `Ctrl+K`).
 - **Etiquetas, categorías, favoritos y archivo** con navegación rápida.

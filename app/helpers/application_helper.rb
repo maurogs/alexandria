@@ -14,7 +14,8 @@ module ApplicationHelper
       unread: current_user.links.unread.count,
       favorites: current_user.links.favorites.active.count,
       archived: current_user.links.archived.count,
-      tags: current_user.tags.count
+      tags: current_user.tags.count,
+      media: current_user.media_items.count
     }
   end
 
@@ -31,6 +32,7 @@ module ApplicationHelper
     when :archive then controller_name == "links" && params[:status] == "archived"
     when :collections then controller_name == "collections"
     when :tags then controller_name == "tags"
+    when :media then controller_name == "media_items"
     when :imports then controller_name == "imports"
     when :ask then controller_name == "ask"
     when :settings then controller_name == "settings"

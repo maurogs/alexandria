@@ -1,0 +1,38 @@
+<article id="<%= dom_id(media) %>" class="media-card">
+  <%= link_to media_item_path(media), class: "media-preview", aria: { label: media.display_title } do %>
+    <% if media.image? %>
+      <%= image_tag file_media_item_path(media), alt: "", loading: "lazy" %>
+    <% else %>
+      <span class="media-file-preview">
+        <span class="media-file-icon"><%= icon({ "pdf" => "file-text", "audio" => "music", "video" => "video" }.fetch(media.kind, "file-text"), size: 34) %></span>
+        <span class="media-file-extension"><%= media.extension || media.kind_label %></span>
+      </span>
+    <% end %>
+    <span class="media-kind"><%= icon({ "image" => "image", "pdf" => "file-text", "audio" => "music", "video" => "video" }.fetch(media.kind, "file-text"), size: 11) %><%= media.kind_label %></span>
+  <% end %>
+
+  <div class="media-card-body">
+    <div class="media-meta">
+      <span>Telegram</span><span class="sep"></span><span><%= relative_saved(media.created_at) %></span>
+      <% if media.category.present? %><span class="sep"></span><span class="truncate"><%= media.category %></span><% end %>
+    </div>
+
+    <%= link_to media.display_title, media_item_path(media), class: "media-title" %>
+    <p class="media-excerpt"><%= media.excerpt(limit: 150) %></p>
+
+    <div class="media-foot">
+      <div class="link-card-tags">
+        <% Array(media.tags).first(2).each do |tag| %>
+          <span class="tag" style="--tag-color: <%= Tag.color_for(tag) %>"><span><%= tag %></span></span>
+        <% end %>
+      </div>
+      <span class="link-card-stats"><%= icon "clock", size: 11 %><%= media.size_label %></span>
+    </div>
+
+    <% if media.ai_status.in?(%w[pending processing]) %>
+      <span class="card-ai-state"><span class="pulse-dot"></span> Clasificando con IA…</span>
+    <% elsif media.ai_status == "failed" %>
+      <span class="card-ai-state is-failed"><%= icon "alert", size: 11 %> IA no disponible</span>
+    <% end %>
+  </div>
+</article>

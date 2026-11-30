@@ -26,6 +26,27 @@ class TelegramClient
     call("sendMessage", chat_id: chat_id, text: text, parse_mode: parse_mode, disable_web_page_preview: true)
   end
 
+  def get_file(file_id)
+    call("getFile", file_id: file_id)
+  end
+
+  def download_file(file_path)
+    raise Error, "Telegram no devolvió una ruta de archivo" if file_path.blank?
+
+    uri = URI("#{BASE_URL}/file/bot#{@token}/#{file_path}")
+    http = Net::HTTP.new(uri.host, uri.port)
+    http.use_ssl = true
+    http.open_timeout = 8
+    http.read_timeout = 90
+    request = Net::HTTP::Get.new(uri)
+    response = http.request(request)
+    raise Error, "Telegram respondió #{response.code} al descargar el archivo" unless response.is_a?(Net::HTTPSuccess)
+
+    response.body.to_s.b
+  rescue SocketError, Timeout::Error, Errno::ECONNREFUSED, OpenSSL::SSL::SSLError => e
+    raise Error, "No se pudo descargar el archivo de Telegram (#{e.class})"
+  end
+
   def set_webhook(url, secret_token: nil)
     call("setWebhook", url: url, secret_token: secret_token)
   end

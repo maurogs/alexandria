@@ -1,0 +1,35 @@
+<div id="<%= dom_id(media, :ai_panel) %>" class="ai-panel media-ai">
+  <div class="ai-panel-head">
+    <span class="spark-mark"><%= icon "sparkles", size: 15 %></span>
+    <h2>Lectura de Alexandria</h2>
+    <% if media.ai_status == "completed" %>
+      <span class="badge badge--green">IA</span>
+    <% elsif media.ai_status.in?(%w[pending processing]) %>
+      <span class="badge badge--accent">En curso</span>
+    <% elsif media.ai_status == "failed" %>
+      <span class="badge badge--red">Error</span>
+    <% else %>
+      <span class="badge">Sin IA</span>
+    <% end %>
+  </div>
+
+  <% if media.ai_status.in?(%w[pending processing]) %>
+    <p class="text-sm text-muted mb-2">Analizando el archivo y buscando etiquetas…</p>
+    <div class="ai-skeleton"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div></div>
+  <% elsif media.ai_status == "failed" %>
+    <p class="ai-summary" style="font-size:16px">No he podido clasificar este archivo. <% if media.ai_error.present? %><span class="text-muted text-sm">( <%= media.ai_error.truncate(160) %> )</span><% end %></p>
+  <% else %>
+    <p class="ai-summary"><%= media.summary.presence || media.caption.presence || "Archivo guardado en tu multimedia." %></p>
+    <% if Array(media.key_points).any? %>
+      <ul class="ai-points">
+        <% Array(media.key_points).each do |point| %><li><%= point %></li><% end %>
+      </ul>
+    <% end %>
+    <div class="flex wrap gap-2 mt-3">
+      <% if media.category.present? %><span class="badge"><%= media.category %></span><% end %>
+      <% Array(media.tags).each do |tag| %>
+        <span class="tag" style="--tag-color: <%= Tag.color_for(tag) %>"><span><%= tag %></span></span>
+      <% end %>
+    </div>
+  <% end %>
+</div>

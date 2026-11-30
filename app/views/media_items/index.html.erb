@@ -1,0 +1,73 @@
+<% content_for :title, "Multimedia" %>
+<% content_for :kicker, "Tu archivo personal" %>
+<% content_for :page_heading, "Multimedia" %>
+
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><%= @counts[:all] %> <%= @counts[:all] == 1 ? "archivo" : "archivos" %></p>
+    <h1 class="page-title">Multimedia</h1>
+    <p class="subtitle">Fotos, PDFs, notas de voz y documentos que envías a Alexandria desde Telegram. La IA los clasifica y los deja ordenados aquí.</p>
+  </div>
+  <div class="page-head-actions">
+    <a href="<%= settings_path %>#telegram" class="btn btn-secondary btn-sm"><%= icon "bot", size: 15 %> Conectar Telegram</a>
+  </div>
+</div>
+
+<div class="media-toolbar">
+  <div class="segmented" role="tablist" aria-label="Tipo de archivo">
+    <%= link_to "Todo", media_items_path, class: ("is-active" if @kind.nil?) %>
+    <%= link_to media_items_path(kind: "image"), class: ("is-active" if @kind == "image") do %>
+      Fotos <span class="n"><%= @counts[:image] %></span>
+    <% end %>
+    <%= link_to media_items_path(kind: "pdf"), class: ("is-active" if @kind == "pdf") do %>
+      PDFs <span class="n"><%= @counts[:pdf] %></span>
+    <% end %>
+    <%= link_to media_items_path(kind: "audio"), class: ("is-active" if @kind == "audio") do %>
+      Audio <span class="n"><%= @counts[:audio] %></span>
+    <% end %>
+    <%= link_to media_items_path(kind: "video"), class: ("is-active" if @kind == "video") do %>
+      Vídeo <span class="n"><%= @counts[:video] %></span>
+    <% end %>
+  </div>
+
+  <span class="spacer"></span>
+
+  <%= form_with url: media_items_path, method: :get, class: "toolbar-filters" do %>
+    <input type="hidden" name="kind" value="<%= @kind %>">
+    <label class="toolbar-search">
+      <%= icon "search", size: 14 %>
+      <input type="search" name="q" value="<%= params[:q] %>" placeholder="Buscar en multimedia…" aria-label="Buscar en multimedia">
+    </label>
+  <% end %>
+</div>
+
+<% if @media_items.any? %>
+  <div class="library-meta">
+    <span>Mostrando <%= (@page - 1) * MediaItemsController::PER_PAGE + 1 %>–<%= [@page * MediaItemsController::PER_PAGE, @total_count].min %> de <%= @total_count %></span>
+    <span class="flex items-center gap-1"><%= icon "sparkles", size: 11 %> Nuevos archivos desde Telegram</span>
+  </div>
+
+  <div class="media-grid">
+    <% @media_items.each do |media| %>
+      <%= render "media_items/card", media: media %>
+    <% end %>
+  </div>
+
+  <% if @total_pages > 1 %>
+    <nav class="pagination" aria-label="Paginación">
+      <% if @page > 1 %><%= link_to media_items_path(kind: @kind, q: params[:q], page: @page - 1), aria: { label: "Página anterior" } do %><%= icon "chevron-left", size: 14 %><% end %><% end %>
+      <% (1..@total_pages).each do |page| %>
+        <% next if @total_pages > 7 && (page - @page).abs > 2 && page != 1 && page != @total_pages %>
+        <%= page == @page ? tag.span(page, class: "is-current") : link_to(page, media_items_path(kind: @kind, q: params[:q], page: page)) %>
+      <% end %>
+      <% if @page < @total_pages %><%= link_to media_items_path(kind: @kind, q: params[:q], page: @page + 1), aria: { label: "Página siguiente" } do %><%= icon "chevron-right", size: 14 %><% end %><% end %>
+    </nav>
+  <% end %>
+<% else %>
+  <%= render "shared/empty_state",
+    icon_name: "image",
+    title: params[:q].present? ? "Sin resultados" : "Todavía no hay multimedia",
+    description: params[:q].present? ? "Prueba con otras palabras o cambia el filtro." : "Envíale una foto, un PDF, un audio o una nota de voz a tu bot de Telegram. Aparecerá aquí clasificado en unos segundos.",
+    action_label: "Conectar Telegram",
+    action_path: settings_path(anchor: "telegram") %>
+<% end %>

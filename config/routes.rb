@@ -31,6 +31,13 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :media_items, path: "media", only: [ :index, :show, :destroy ] do
+    member do
+      get :file
+      get :download
+    end
+  end
+
   resources :tags, only: [ :index, :show, :update, :destroy ]
   get "collections", to: "collections#index", as: :collections
 

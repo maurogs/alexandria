@@ -1,0 +1,92 @@
+<% content_for :title, @media.display_title %>
+<% content_for :kicker, "Multimedia · Telegram" %>
+<% content_for :page_heading, @media.kind_label %>
+
+<div class="flex items-center gap-2 mb-3">
+  <%= link_to media_items_path, class: "btn btn-ghost btn-xs" do %><%= icon "arrow-left", size: 13 %> Multimedia<% end %>
+  <span class="text-xs text-faint"><%= relative_saved(@media.created_at) %></span>
+</div>
+
+<div class="media-show-layout">
+  <div class="media-show-main">
+    <div class="media-visual">
+      <% if @media.image? %>
+        <%= image_tag file_media_item_path(@media), alt: @media.display_title, class: "media-visual-image" %>
+      <% elsif @media.audio? %>
+        <div class="media-audio-player">
+          <%= icon "music", size: 30 %>
+          <audio controls preload="metadata" src="<%= file_media_item_path(@media) %>"></audio>
+        </div>
+      <% elsif @media.video? %>
+        <video controls preload="metadata" src="<%= file_media_item_path(@media) %>"></video>
+      <% else %>
+        <div class="media-document-visual">
+          <span class="media-document-icon"><%= icon "file-text", size: 44 %></span>
+          <strong><%= @media.extension || @media.kind_label %></strong>
+          <small><%= @media.filename %></small>
+          <%= link_to "Descargar archivo", download_media_item_path(@media), class: "btn btn-secondary btn-sm mt-3" %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="media-article">
+      <div class="detail-kicker">
+        <span class="badge badge--accent"><%= @media.kind_label %></span>
+        <span class="badge"><%= icon "bot", size: 11 %> Telegram</span>
+        <% if @media.category.present? %><span class="badge"><%= @media.category %></span><% end %>
+      </div>
+      <h1 class="media-detail-title"><%= @media.display_title %></h1>
+      <% if @media.caption.present? %>
+        <p class="media-caption"><%= simple_format(@media.caption) %></p>
+      <% end %>
+      <div class="detail-meta">
+        <span><%= icon "calendar", size: 12 %> <%= @media.created_at.strftime("%-d %b %Y, %H:%M") %></span>
+        <span><%= icon "download", size: 12 %> <%= @media.size_label %></span>
+        <span><%= icon "file-text", size: 12 %> <%= @media.filename %></span>
+      </div>
+      <div class="detail-actions">
+        <%= link_to download_media_item_path(@media), class: "btn btn-primary btn-sm" do %><%= icon "download", size: 15 %> Descargar<% end %>
+        <%= link_to @media.image? ? file_media_item_path(@media) : download_media_item_path(@media), target: "_blank", rel: "noopener", class: "btn btn-secondary btn-sm" do %><%= icon "external-link", size: 15 %> Abrir original<% end %>
+        <span class="spacer"></span>
+        <%= button_to media_item_path(@media), method: :delete, class: "btn btn-ghost btn-sm",
+              form: { data: { turbo: false, controller: "confirm", action: "submit->confirm#submit", confirm_message: "¿Eliminar este archivo de Multimedia?" } } do %>
+          <%= icon "trash", size: 15 %> Eliminar
+        <% end %>
+      </div>
+    </div>
+
+    <%= render "media_items/ai_panel", media: @media %>
+  </div>
+
+  <aside class="detail-aside">
+    <div class="aside-block">
+      <h3>Detalles del archivo</h3>
+      <dl class="meta-list">
+        <div class="meta-row"><dt>Tipo</dt><dd><%= @media.kind_label %></dd></div>
+        <div class="meta-row"><dt>Formato</dt><dd><%= @media.extension || @media.file_type %></dd></div>
+        <div class="meta-row"><dt>Tamaño</dt><dd><%= @media.size_label %></dd></div>
+        <div class="meta-row"><dt>Origen</dt><dd>Telegram</dd></div>
+        <div class="meta-row"><dt>Guardado</dt><dd><%= @media.created_at.strftime("%-d %b %Y") %></dd></div>
+      </dl>
+    </div>
+
+    <div class="aside-block">
+      <h3>Etiquetas</h3>
+      <div class="detail-tags">
+        <% if Array(@media.tags).any? %>
+          <% Array(@media.tags).each do |tag| %><span class="tag" style="--tag-color: <%= Tag.color_for(tag) %>"><span><%= tag %></span></span><% end %>
+        <% else %>
+          <span class="text-xs text-faint">La IA las añadirá al clasificarlo.</span>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="aside-block">
+      <h3>Acciones</h3>
+      <div class="flex wrap gap-2">
+        <button type="button" class="btn btn-secondary btn-xs" data-controller="copy" data-copy-text-value="<%= @media.display_title %>" data-action="copy#copy"><%= icon "copy", size: 13 %> Copiar título</button>
+        <%= link_to media_items_path, class: "btn btn-ghost btn-xs" do %><%= icon "image", size: 13 %> Ver multimedia<% end %>
+      </div>
+    </div>
+  </aside>
+</div>

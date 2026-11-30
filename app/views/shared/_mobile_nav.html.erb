@@ -11,7 +11,7 @@
   <%= link_to ask_path, class: "mobile-nav-item #{'is-active' if active_nav?(:ask)}" do %>
     <%= icon "sparkles", size: 21 %><span>Preguntar</span>
   <% end %>
-  <%= link_to settings_path, class: "mobile-nav-item #{'is-active' if active_nav?(:settings)}" do %>
-    <%= icon "user", size: 21 %><span>Cuenta</span>
+  <%= link_to media_items_path, class: "mobile-nav-item #{'is-active' if active_nav?(:media)}" do %>
+    <%= icon "image", size: 21 %><span>Media</span>
   <% end %>
 </nav>

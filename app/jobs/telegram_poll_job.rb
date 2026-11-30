@@ -43,7 +43,8 @@ class TelegramPollJob < ApplicationJob
 
         next unless chat_id == user.telegram_chat_id
 
-        reply = Telegram::MessageHandler.call(user, text, chat_id: chat_id)
+        reply = Telegram::MediaHandler.call(user, message, client: client)
+        reply ||= Telegram::MessageHandler.call(user, text, chat_id: chat_id) if text.present?
         client.send_message(chat_id, reply) if reply.present?
       end
     end

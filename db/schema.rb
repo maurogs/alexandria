@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_030000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -57,6 +57,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_030000) do
     t.index ["user_id", "favorite"], name: "index_links_on_user_id_and_favorite"
     t.index ["user_id", "status"], name: "index_links_on_user_id_and_status"
     t.index ["user_id"], name: "index_links_on_user_id"
+  end
+
+  create_table "media_items", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "kind", default: "document", null: false
+    t.string "title"
+    t.string "filename"
+    t.string "content_type"
+    t.bigint "byte_size", default: 0, null: false
+    t.binary "file_data", null: false
+    t.text "caption"
+    t.string "source", default: "telegram", null: false
+    t.string "telegram_file_id"
+    t.string "category"
+    t.text "summary"
+    t.jsonb "key_points", default: [], null: false
+    t.jsonb "tags", default: [], null: false
+    t.string "ai_status", default: "pending", null: false
+    t.text "ai_error"
+    t.datetime "ai_processed_at"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "ai_status"], name: "index_media_items_on_user_id_and_ai_status"
+    t.index ["user_id", "created_at"], name: "index_media_items_on_user_id_and_created_at"
+    t.index ["user_id", "kind"], name: "index_media_items_on_user_id_and_kind"
+    t.index ["user_id"], name: "index_media_items_on_user_id"
   end
 
   create_table "queries", force: :cascade do |t|
@@ -291,6 +318,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_030000) do
   end
 
   add_foreign_key "links", "users"
+  add_foreign_key "media_items", "users"
   add_foreign_key "queries", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade

@@ -20,6 +20,8 @@ gem "jbuilder"
 gem "nokogiri"
 # CSV export (bundled gem in Ruby 3.4+)
 gem "csv"
+# PDF text extraction for multimedia classification
+gem "pdf-reader"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 gem "bcrypt", "~> 3.1.7"
