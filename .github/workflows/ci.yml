@@ -113,3 +113,43 @@ jobs:
 
       - name: Build production image
         run: docker build --progress=plain -t alexandria:ci .
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [ scan_ruby, scan_js, lint, test, docker ]
+    runs-on: ${{ vars.COOLIFY_DEPLOY_RUNNER || 'self-hosted' }}
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+
+    steps:
+      - name: Trigger Coolify deployment
+        env:
+          COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${COOLIFY_WEBHOOK:-}" ]; then
+            echo "::error::Falta el secret COOLIFY_WEBHOOK."
+            exit 1
+          fi
+
+          response_file=$(mktemp)
+          common=(--silent --show-error --request POST "${COOLIFY_WEBHOOK}" --output "${response_file}" --write-out "%{http_code}")
+          status=$(curl "${common[@]}" || true)
+
+          if [[ "${status}" == "401" || "${status}" == "403" ]] && [ -n "${COOLIFY_TOKEN:-}" ]; then
+            echo "El webhook pidió autorización; reintentando con COOLIFY_TOKEN…"
+            status=$(curl "${common[@]}" --header "Authorization: Bearer ${COOLIFY_TOKEN}" || true)
+          fi
+
+          cat "${response_file}"
+          rm -f "${response_file}"
+
+          if [[ "${status}" != 2* ]]; then
+            echo "::error::Coolify respondió ${status}."
+            exit 1
+          fi
+
+          echo "Despliegue solicitado."

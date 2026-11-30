@@ -287,11 +287,15 @@ No uses el modo SSL **Flexible**: puede provocar bucles de redirección con Rail
 
 ### CI/CD con Coolify
 
-El CI de GitHub ejecuta RuboCop, Brakeman, bundler-audit, importmap audit, tests y build de la imagen Docker. El despliegue lo gestiona el **auto-deploy de Coolify** al recibir el push en `main`.
+El CI de GitHub ejecuta RuboCop, Brakeman, bundler-audit, importmap audit, tests y build de la imagen Docker. Si todo pasa y el push va a `main`, el job `deploy` llama al **Deploy Webhook de Coolify** con los secretos `COOLIFY_WEBHOOK` y `COOLIFY_TOKEN`. Así el despliegue depende de que los tests pasen y queda visible en la pestaña Actions.
 
-Para que funcione, la aplicación debe estar conectada por **GitHub App** o por un **webhook manual** de GitHub, y `Advanced → Build & Deploy → Auto deploy` debe estar en **Deploy on push (webhooks)**. Coolify recibe el evento y despliega el commit.
+Requisitos:
 
-El workflow de CI no llama a Coolify, así que no hay doble despliegue. Si se quiere que el deploy dependa de que pasen los tests, habría que volver a usar el Deploy Webhook desde Actions y poner el auto-deploy en **Manual deployments only**.
+- Un runner self-hosted con acceso a la red de Coolify (variable `COOLIFY_DEPLOY_RUNNER`, por defecto `self-hosted`).
+- Los secretos `COOLIFY_WEBHOOK` y `COOLIFY_TOKEN` en `Settings → Secrets and variables → Actions`.
+- En Coolify, `Advanced → Build & Deploy → Auto deploy` debe estar en **Manual deployments only** (o desactivado). Si se deja en *Deploy on push*, el push lanzaría dos despliegues: el de Coolify y el del CI.
+
+También existe el workflow manual **Deploy** (`Actions → Deploy → Run workflow`) para relanzar un despliegue sin repetir todo el CI.
 
 ---
 
